@@ -124,7 +124,7 @@ O programa executa na memória da estação, mesmo aberto do servidor. Por isso,
 
 ## Desenvolvimento
 
-A máquina de manutenção precisa de Windows x64, Git e CPython **3.13.17**. Com acesso autorizado, clone o repositório. Quando a licença e as permissões permitirem, use **Fork** e clone a URL da sua cópia. [Versão do Python](.python-version).
+A máquina de manutenção precisa de Windows x64, Git e CPython **3.13.17**. Clone o repositório ou, quando estiver público, use **Fork** e clone a URL da sua cópia, observando a AGPL-3.0-or-later e os avisos de terceiros. [Versão do Python](.python-version).
 
 ```powershell
 git clone https://github.com/RHU4N/TCCFatecPython.git
@@ -217,7 +217,7 @@ O CI da candidata está registrado no PR #7 do repositório histórico, que é p
 
 ## Continuidade do projeto
 
-Com autorização de acesso e licença definida, faça um fork, clone a sua cópia, abra uma branch e implemente a alteração. Execute os testes, gere uma nova candidata identificada por commit e hash, e homologue-a em biblioteca isolada. Com aceite da TI e da biblioteca, faça backup, substitua **App** e preserve **Library**.
+Quando o repositório estiver público, faça um fork, clone a sua cópia, abra uma branch e implemente a alteração, respeitando a licença. Execute os testes, gere uma nova candidata identificada por commit e hash, e homologue-a em biblioteca isolada. Com aceite da TI e da biblioteca, faça backup, substitua **App** e preserve **Library**.
 
 A biblioteca opera sem conta no GitHub. Quem assumir a manutenção usa sua própria conta ou a cópia institucional do fonte. [Guia de contribuição](CONTRIBUTING.md) · [Entrega institucional do fonte](docs/BUILD_FATEC.md#cópia-institucional-do-código-fonte).
 
@@ -274,4 +274,4 @@ Os atalhos não mudam: atualizar a pasta `App` atualiza todas as estações.
 
 Autoria de **Rhuan Santana da Silva** ([RHU4N](https://github.com/RHU4N)), em estágio supervisionado na Fatec Cotia. O projeto não é mantido oficialmente pela Fatec.
 
-Ainda não há arquivo `LICENSE`: até a decisão, uso, cópia e redistribuição dependem de autorização. A licença da aplicação e o aceite institucional seguem pendentes. A publicação e a distribuição definitiva dependem da confirmação de titularidade, das autorizações aplicáveis e dos termos dos componentes distribuídos, incluindo PyMuPDF/MuPDF. [Situação e rota de licenciamento](docs/LICENCAS_FATEC.md).
+O código autoral deste repositório é disponibilizado sob a **GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later)**. Consulte o texto integral em [LICENSE](LICENSE). A escolha foi confirmada pelo autor em 03/12/2026, que informou não haver restrição institucional à publicação após consulta à Fatec. As dependências, o template MIT e as marcas institucionais conservam seus próprios termos e direitos. A licença não abrange documentos do acervo, contas, dados pessoais ou marcas de terceiros, nem substitui as obrigações relativas ao código-fonte correspondente e aos avisos do executável distribuído. [Licenciamento e avisos](docs/LICENCAS_FATEC.md).

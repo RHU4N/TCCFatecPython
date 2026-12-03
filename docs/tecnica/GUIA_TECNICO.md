@@ -219,9 +219,9 @@ Na amostra do parser, 18 acadêmicos (14 aprovados, 4 revisão), 3 não acadêmi
 
 ## 11. Continuidade e licenciamento
 
-A instituição opera o aplicativo sem GitHub. A biblioteca mantém acervo, cursos, revisão e recuperação; TI mantém compartilhamento, ACL, backup e atualizações; futuros mantenedores assumem correções e evolução. Leia [CONTINUIDADE](../CONTINUIDADE.md) antes de modificar. Quando a licença e a auditoria permitirem, faça fork do endereço original, clone sua cópia, crie branch, escreva teste de regressão, abra PR e homologue pacote identificado antes da atualização institucional.
+A instituição opera o aplicativo sem GitHub. A biblioteca mantém acervo, cursos, revisão e recuperação; TI mantém compartilhamento, ACL, backup e atualizações; futuros mantenedores assumem correções e evolução. Leia [CONTINUIDADE](../CONTINUIDADE.md) antes de modificar. Após a abertura pública da cópia limpa, faça fork do endereço original, clone sua cópia, crie branch, escreva teste de regressão, abra PR e homologue pacote identificado antes da atualização institucional.
 
-Não publicar histórico original com dados pessoais de terceiros. A árvore atual foi higienizada segundo a auditoria, mas o histórico tem quatro nomes e dois títulos reais, além de identificadores de máquina e e-mail autoral. Preserve cópia privada e faça publicação limpa somente após auditoria do novo snapshot. A licença do projeto ainda não foi definida; AGPL-3.0-or-later é proposta compatível com a rota AGPL do PyMuPDF/MuPDF, não licença já adotada. Confirmar titularidade no termo de estágio, autorização de marcas e avisos e fonte correspondente. Consulte [licenças](../LICENCAS_FATEC.md) e [relatório consolidado](../homologacao/MANUTENCAO_E_CONTINUIDADE.md).
+Não publicar histórico original com dados pessoais de terceiros. O repositório histórico permanece privado; o endereço original recebeu uma cópia limpa e auditada. Em 03/12/2026, por decisão do autor após a consulta institucional que informou, o código autoral passou a ser disponibilizado sob [AGPL-3.0-or-later](../../LICENSE). Preservar os direitos sobre marcas, os avisos de terceiros e o código-fonte correspondente a cada distribuição. Consulte [licenças](../LICENCAS_FATEC.md) e [relatório consolidado](../homologacao/MANUTENCAO_E_CONTINUIDADE.md).
 
 ## 12. Referências e próxima manutenção
 

@@ -1,6 +1,6 @@
 # Licenças e avisos da candidata Biblioteca Fatec
 
-**Situação da distribuição: bloqueada.** Este documento e o inventário acompanham uma candidata de verificação. A autorização dos titulares do código e o aceite institucional da redistribuição devem constar da ficha da candidata.
+**Licença do código autoral:** AGPL-3.0-or-later, conforme [LICENSE](../LICENSE). Em 03/12/2026, o autor informou ter consultado a instituição e não haver restrições à publicação; a licença foi adotada por sua decisão. Não foi examinado nesta revisão um termo formal de titularidade ou de autorização. Os termos e avisos de terceiros, a comprovação do código-fonte correspondente, os direitos sobre marcas e os aceites da distribuição do executável continuam aplicáveis. A licença do repositório não constitui certificação retroativa da entrega.
 
 As wheels bloqueadas no projeto têm identificação e SHA-256 em `wheels.json`. O empacotador copia os textos de licença existentes em suas pastas de metadados. `inventario-arquivos.json` atribui uma proveniência e indica as licenças aplicáveis ao grupo de cada arquivo. `build.json` documenta a versão nativa de MuPDF, libxml2 e libxslt. Módulos fundidos em EXE/PYZ e componentes estaticamente ligados exigem conferir os respectivos avisos upstream.
 
@@ -19,7 +19,7 @@ As wheels bloqueadas no projeto têm identificação e SHA-256 em `wheels.json`.
 
 ## Rota recomendada
 
-**Proposta, ainda não adotada:** licenciar o código autoral sob **AGPL-3.0-or-later**. É a opção sem custo que combina com o PyMuPDF/MuPDF usado pelo programa. Nenhum arquivo `LICENSE` foi criado: a escolha é dos titulares.
+**Rota adotada em 03/12/2026:** o código autoral é disponibilizado sob **AGPL-3.0-or-later**, nos termos de [LICENSE](../LICENSE), por decisão do autor após a consulta institucional que ele informou. Essa opção é compatível com a rota AGPL do PyMuPDF/MuPDF. Os direitos de terceiros permanecem inalterados.
 
 | Pergunta | Com AGPL-3.0-or-later |
 | --- | --- |
@@ -39,7 +39,7 @@ Tornar o repositório público **não** cumpre sozinho a AGPL: a obrigação aco
 
 Este quadro orienta a decisão e não substitui parecer jurídico.
 
-**Situação em 03/12/2026:** o autor pretende adotar a AGPL-3.0-or-later. A licença ainda não foi aplicada porque o termo de compromisso de estágio e a confirmação da Fatec/CPS sobre a titularidade não constam do projeto. Com esses documentos, falta adicionar o texto oficial da licença em `LICENSE` e atualizar o README e este arquivo.
+**Registro em 03/12/2026:** o autor confirmou que consultou a Fatec e informou não existir restrição à publicação. O texto integral da AGPLv3 foi incluído no repositório e o aviso de licença especifica a opção por versões posteriores. Preserve eventual documentação institucional em arquivo restrito; não inclua contratos com dados pessoais no GitHub.
 
 ## Rota sem custo recorrente
 

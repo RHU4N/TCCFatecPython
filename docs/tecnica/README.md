@@ -2,6 +2,8 @@
 
 Referência: versão 1.0.2, build `da9d8fd`, em que o aluno não informa curso no cadastro. Revisão documental 1.0, de 02/12/2026. Autor: Rhuan Santana da Silva, estágio supervisionado na Fatec Cotia.
 
+**Atualização de licenciamento (03/12/2026):** o código autoral adota [AGPL-3.0-or-later](../../LICENSE). O PDF e os capítulos LaTeX preservam a revisão de entrega de 02/12; eventuais referências a licenciamento pendente descrevem o estado daquela data. Consulte a [situação atual](../LICENCAS_FATEC.md) e o [guia de continuidade](../CONTINUIDADE.md).
+
 | Documento | Arquivos |
 | --- | --- |
 | Documentação técnica (39 páginas) | [PDF](Documentacao_Tecnica.pdf) · [fonte LaTeX](artefatos.tex) · [capítulos](capitulos) · [referências](referencias.bib) |
