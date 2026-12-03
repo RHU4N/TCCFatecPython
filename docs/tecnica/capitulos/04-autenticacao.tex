@@ -1,0 +1,48 @@
+\section{Inicialização, autenticação e sessão}
+\subsection{Fluxo de inicialização confirmado}
+O ponto de entrada \code{main()} monta a configuração, prepara os caminhos, valida a autoridade administrativa e cria o diálogo de login. O \code{freeze_support()} deve ser chamado antes das importações Qt, pois o empacotamento usa processos auxiliares. O aplicativo não deve interpretar um erro SMB como uma instalação vazia.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+\node[component,text width=68mm] (a) {Abrir EXE; localizar App pelo executável};
+\node[component,below=of a,text width=68mm] (b) {Ler configuração; se instalação nova autorizada, escolher raiz e testar acesso};
+\node[decision,below=of b] (c) {Raiz acessível?};
+\node[component,right=of c,text width=37mm] (err) {Diagnóstico e saída; não criar outra biblioteca};
+\node[decision,below=of c] (d) {Instalação nova?};
+\node[component,below left=of d,text width=50mm] (e) {Preparar estrutura; criar ADMIN e chave};
+\node[component,below right=of d,text width=50mm] (f) {Validar contas existentes; login normal};
+\node[component,below=24mm of d,text width=60mm] (g) {Sessão autenticada; carregar catálogo};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--node[above,font=\scriptsize]{não}(err);\draw[flow](c)--node[right,font=\scriptsize]{sim}(d);\draw[flow](d)--node[left,font=\scriptsize]{sim}(e);\draw[flow](d)--node[right,font=\scriptsize]{não}(f);\draw[flow](e.south)|-(g.west);\draw[flow](f.south)|-(g.east);
+\end{tikzpicture}\caption{Fluxo lógico de inicialização da versão 1.0.2}\figsource\end{figure}
+\note{A seleção gráfica foi validada na candidata af1c387 e mantida em da9d8fd. \code{library_setup.py} inspeciona a raiz; \code{settings_service.py} mantém \path{App/Data/instalacao.json} e a configuração sob lock. Uma interrupção pode ser retomada sem criar nova biblioteca paralela. Configuração válida existente é preservada; falha de rede ou corrupção não autoriza novo ADMIN.}
+\subsection{Criação inicial e autoridade}
+O primeiro ADMIN é criado somente se o repositório identificar uma instalação nova. A decisão considera o arquivo administrativo, marcador de instalação, contas de estudantes e legado. A condição é novamente avaliada sob lock, evitando que dois processos criem administradores simultaneamente. O arquivo administrativo inválido, perdido ou inacessível em instalação existente não autoriza reiniciar o bootstrap. Não há senha padrão.
+
+Na configuração inicial são informados e-mail e senha próprios da aplicação. Após a criação é exibida uma chave de recuperação de 24 caracteres, que deve ser mantida em local seguro fora da pasta compartilhada. O marcador de instalação não substitui ACL. Se a geração da chave falhar após criar o ADMIN, a interface orienta gerar a chave pela administração; não cria outro administrador.
+\subsection{Identidade e credenciais}
+\begin{tabularx}{\linewidth}{P{3.9cm}Y}
+\toprule Aspecto & Comportamento\\\midrule
+Aluno & RA, nome completo, e-mail institucional, senha e confirmação. Não exige curso nem cursos previamente cadastrados. Papel STUDENT.\\
+Administrador & E-mail e senha, login separado; sem autocadastro público de ADMIN.\\
+RA & Normalização de dígitos, preservação de zeros; pontuação aceita é removida.\\
+E-mail & Trim e casefold; domínio exato autorizado (padrão aluno.cps.sp.gov.br).\\
+Senha & Mínimo de 8 caracteres, letra e número para novas senhas. Não reutilizar senha CPS/SIGA.\\
+Armazenamento & PBKDF2-HMAC-SHA256 com salt aleatório individual e 310.000 iterações.\\
+Tentativas & Após 5 falhas, espera de 30 s; cresce até 5 min. Controle por processo, não global.\\
+\bottomrule
+\end{tabularx}
+\source{Authentication, UserRepository e handoff \cite{auth,handoff}}
+A derivação de chave transforma senha e salt em um valor de verificação; o salt individual evita que contas com mesma senha tenham o mesmo verificador. Não é criptografia reversível. A implementação usa comparação segura e verificação de custo equivalente para identificadores desconhecidos. O controle local de tentativas não é proteção global contra ataques distribuídos nem impede tentativas sobre hashes obtidos por acesso indevido ao arquivo.
+\subsection{Cadastro discente: regra revisada} Na candidata da9d8fd, o cadastro discente não solicita curso. Contas antigas preservam o valor legado; novas contas podem manter o campo vazio. Todos os alunos podem consultar trabalhos ativos de qualquer curso. O curso continua obrigatório na importação e organização dos TCCs. A interface administrativa não usa curso para criar ou editar estudantes.\subsection{Recuperação offline}
+\begin{itemize}
+\item Aluno: a biblioteca emite código presencial de 12 caracteres, válido por 24 horas e de uso único, ou senha temporária com troca obrigatória. A emissão posterior invalida a anterior conforme as regras do serviço. Não há SMTP nem verificação externa.
+\item ADMIN: e-mail de conta ativa e chave global de recuperação de 24 caracteres. O processo rotaciona a chave em protocolo recuperável de três fases. Guarde a nova chave; a anterior não deve continuar em circulação. Não versionar, fotografar ou enviar a chave real junto da documentação.
+\end{itemize}
+\subsection{Sessão e encerramento}
+A classe \code{SessionContext} mantém ID da sessão, ID de usuário, RA, nome, e-mail, papel, nome do computador, horário do login e indicação de troca obrigatória. O papel efetivo deriva do arquivo de origem, não de um campo arbitrário gravável por alunos. A sessão é mantida em memória, sem token remoto.
+
+A inatividade padrão é 20 minutos (zero desativa), com aviso um minuto antes. Logout e expiração ocultam os documentos e impedem novas operações da sessão. A interface aguarda workers em andamento antes de reabrir login; em falhas SMB, o retorno pode depender do tempo limite do Windows. Ao fechar, o Qt é desmontado em ordem controlada; a lista flutuante do QCompleter pertence ao seu dono. Não apagar o popup manualmente no desmonte.
+\subsection{Modelo de conta persistida}
+\code{User} possui id, RA, nome, e-mail institucional, papel, ativo, hash, salt, curso, datas e campos de troca de senha. \code{account_store} é uma propriedade de origem em memória e não é gravada. O repositório protege identidades administrativas e o último ADMIN ativo. Um JSON STUDENT alterado não passa a ser fonte autorizada de ADMIN; ainda assim, os estudantes com escrita direta podem adulterar contas de estudantes. Esse risco é inerente ao modelo de autocadastro sem backend.
+\screen{login-aluno.png}{Tela de autenticação do estudante}{fig:login-aluno}
+\screen{configuracao-inicial.png}{Configuração inicial da raiz}{fig:config-inicial}
+\screen{primeiro-admin.png}{Criação do primeiro administrador}{fig:primeiro-admin}

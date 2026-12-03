@@ -1,0 +1,82 @@
+# Ambiente e caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.tmp
+
+# Credenciais e configurações locais
+.env
+.env.*
+[Dd]ata/settings.json
+credentials.json
+token.json
+*.pem
+*.key
+*.pfx
+
+# Builds
+build/
+dist/
+build_archive/
+.venv-build/
+qa_local/
+ENTREGA_FATEC/
+*.spec
+!scripts/BibliotecaTcc.spec
+
+# Acervo real e documentos: nunca versionar.
+# Única exceção: os PDFs da documentação do projeto, gerados sem dados reais.
+*.pdf
+!docs/manuais/*.pdf
+!docs/tecnica/Documentacao_Tecnica.pdf
+*.docx
+*.doc
+TCCs/
+
+# Estrutura de uma LibraryRoot local (contas, logs, Lixeira, dados e entrada)
+Library/
+Lixeira/
+Contas/
+Logs/
+Dados/
+Entrada/
+*.jsonl
+*.log
+*.lock
+data/storage/
+data/*.jsonl
+poc-events.jsonl
+
+# Avaliação do parser com documentos reais: gabaritos e relatórios detalhados
+# ficam somente na máquina local (contêm títulos, nomes e resumos reais).
+avaliacao_local/
+
+# Histórico interno de homologação e scripts de medição/captura: só na cópia local.
+# O build, o CI, os testes e os manuais não dependem deles.
+docs/VALIDATION.md
+docs/homologacao/*
+!docs/homologacao/AJUSTES_FINAIS_DOCX_PARSER_REVISAO.md
+!docs/homologacao/CHECKLIST_PRESENCIAL.md
+!docs/homologacao/ETAPA_18_ENTREGA_DEFINITIVA.md
+!docs/homologacao/ETAPA_18_HANDOFF.md
+!docs/homologacao/FICHA_ENTREGA.md
+!docs/homologacao/MANUTENCAO_E_CONTINUIDADE.md
+!docs/homologacao/VALIDACAO_FINAL_CANDIDATA.md
+!docs/homologacao/evidencias/
+docs/homologacao/evidencias/*
+!docs/homologacao/evidencias/ajustes-finais/
+!docs/homologacao/evidencias/configuracao-inicial/
+!docs/homologacao/evidencias/validacao-final/
+scripts/benchmark_*.py
+scripts/capture_*.py
+scripts/repro_log_contention.py
+
+# Arquivos intermediários do LaTeX (docs/tecnica)
+*.aux
+*.toc
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz

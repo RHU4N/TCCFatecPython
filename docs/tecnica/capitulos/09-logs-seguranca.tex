@@ -1,0 +1,67 @@
+\section{Histórico, segurança e privacidade}
+\subsection{Identificação da estação e registro de eventos}
+A classe \code{SessionContext.for_user()} registra o nome do computador usando \code{platform.node()}. O serviço de logs utiliza o nome associado à sessão (ou o hostname do processo). Portanto, abrir um EXE armazenado em SMB não identifica automaticamente o servidor: identifica a estação que executa o processo. Em Área de Trabalho Remota, o nome será o do computador remoto onde o processo roda.
+
+O histórico é centralizado em \path{Library/Logs/AAAA-MM-DD/}, com um arquivo JSONL por sessão e computador. A data do diretório é UTC; sessões que passam da meia-noite UTC mantêm o ID e mudam de pasta. A consulta por período considera a data local ao apresentar/exportar os eventos. Um arquivo por sessão reduz competição entre estações; o lock em memória serializa gravações do mesmo logger. O código faz flush e retenta violações transitórias; se a gravação falhar, retorna falso e mantém informação do último erro. Não é trilha imutável, nem garantia de registrar todos os eventos em desligamento abrupto ou rede indisponível.
+\begin{lstlisting}
+Library/Logs/2026-11-30/
+  PC-BIB-01_<UUID>.jsonl
+  PC-BIB-02_<UUID>.jsonl
+\end{lstlisting}
+\begin{longtable}{P{4cm}P{10.8cm}}
+\toprule Campo JSONL & Significado\\\midrule\endhead
+\code{timestampUtc} & Instante UTC, formato ISO.\\
+\code{eventType} & Nome técnico do evento, manter estável.\\
+\code{sessionId}, \code{userId} & Identificação da sessão e conta, quando disponível.\\
+\code{ra}, \code{userName}, \code{role} & Identidade local e papel; podem conter dados pessoais.\\
+\code{computerName} & Hostname da máquina executora.\\
+\code{tccId}, \code{tccTitle} & Identificação do trabalho, quando aplicável.\\
+\code{details} & Contexto do evento; não deve conter senha ou segredo.\\
+\code{durationSeconds} & Duração em segundos, quando registrada.\\
+\bottomrule
+\end{longtable}
+\source{LogService e SessionContext \cite{logs,auth}}
+\begin{lstlisting}
+{"timestampUtc":"2026-11-30T17:00:00+00:00",
+ "eventType":"LOGIN_SUCCESS",
+ "sessionId":"sessao-exemplo",
+ "userId":"usuario-exemplo",
+ "ra":"000000001", "userName":"Pessoa Exemplo",
+ "role":"STUDENT", "computerName":"PC-BIB-01",
+ "tccId":null, "tccTitle":null,
+ "details":null, "durationSeconds":null}
+\end{lstlisting}
+Exemplo sintético formatado em várias linhas para leitura; no arquivo real cada evento ocupa uma linha. O teste \code{test_server_execution.py} simula caminho UNC com hostname de servidor diferente do cliente e verifica \code{computerName}; a verificação com duas estações físicas permanece necessária.
+
+A área administrativa oferece filtro por período e identidade, paginação e exportação completa em CSV. A exportação não deve ser limitada às linhas carregadas na tela. Valores potencialmente interpretados como fórmulas por planilhas são tratados pela camada de proteção de CSV. Diagnósticos técnicos locais ficam em \texttt{\%LOCALAPPDATA\%/BibliotecaFatec/diagnostico}, com rotação (três arquivos de 256 KB); o diagnóstico compartilhável é sanitizado e não há telemetria. O histórico institucional requer política de acesso, retenção e descarte definida pela Fatec.
+\screen{historico.png}{Histórico administrativo com nomes de estações fictícias}{fig:historico}
+\subsection{Fronteira de confiança e permissões}
+A aplicação executa com a identidade Windows que a abriu. ADMIN no aplicativo não eleva privilégios nem modifica ACLs. As permissões efetivas do compartilhamento e do NTFS devem separar estudantes, biblioteca e manutenção. Se a mesma conta Windows possuir escrita administrativa, o papel na UI não basta para proteger os arquivos de configuração e contas.
+\begin{longtable}{P{4cm}P{4.8cm}P{5.8cm}}
+\toprule Local & Estudantes (Windows) & Biblioteca / TI autorizada\\\midrule\endhead
+\code{App/} & Ler e executar; sem escrita. & Escrita somente para implantação/manutenção.\\
+\code{Library/TCCs/} & Leitura. & Ler e gravar.\\
+\code{Library/Entrada/} & Sem escrita; restringir acesso. & Ler e gravar.\\
+\code{Library/Lixeira/} & Sem acesso. & Ler e gravar.\\
+\code{Contas/} e arquivos administrativos & Leitura necessária; sem criar, alterar, excluir, renomear ou substituir. & Ler e gravar sob autorização.\\
+\code{Contas/students/} & Ler e gravar para autocadastro. & Ler e gravar.\\
+\code{Dados/} & Leitura para configurações e cursos. & Ler e gravar.\\
+\code{Dados/lotes/}, \code{importacoes-preparo/} & Sem acesso. & Ler e gravar.\\
+\code{Logs/} & Criar pastas/arquivos e acrescentar registros conforme ACL efetiva, sem editar/excluir anteriores se possível. & Ler; escrita administrativa e retenção restritas.\\
+\bottomrule
+\end{longtable}
+\source{Matriz de permissões do manual de implantação \cite{deploy}}
+A matriz é uma recomendação de configuração, não um conjunto de ACLs comprovado no servidor da Fatec. A TI precisa verificar herança, permissões de compartilhamento e NTFS, inclusive a capacidade de criar a pasta diária de logs. A proteção do arquivo administrativo inclui o diretório pai, para impedir substituição por rename. O manual alerta que negações genéricas de escrita/exclusão com \code{icacls} podem negar SYNCHRONIZE e impedir leitura; prefira direitos específicos com teste efetivo em uma conta de aluno.
+\subsection{Riscos e limites de segurança}
+\begin{longtable}{P{4cm}P{5.8cm}P{4.8cm}}
+\toprule Risco & Controle implementado & Risco residual\\\midrule\endhead
+Elevação de papel via JSON & Separação das contas ADMIN e STUDENT; papel derivado da origem. & Depende da ACL; contas de aluno podem ser adulteradas por quem grava o JSON.\\
+Acesso a documento & UI, marca-d'água, restrições de captura e atalhos. & Leitura direta de bytes e fotografia não são eliminadas.\\
+Travessia de caminho & Referências relativas, validação e recusa de links/junctions/reparse points. & ACL e sistema operacional precisam impedir alterações externas.\\
+Senha exposta & PBKDF2, salt, comparação segura, limitação de tentativa. & Ataque offline se hash for obtido; limitação local por processo.\\
+Perda de logs & Arquivo por sessão, retentativa, exportação streaming. & Rede indisponível, interrupção e adulteração externa.\\
+Documento malformado & Validação, processo auxiliar, timeout e conversão restritiva. & Não é sandbox invulnerável; manter dependências atualizadas.\\
+Informação pessoal em Git & Dados sintéticos, exclusões e auditoria histórica. & Histórico anterior precisa ser higienizado antes da publicação.\\
+\bottomrule
+\end{longtable}
+Os trabalhos em revisão ficam ocultos no catálogo de alunos, mas ocultar na UI não equivale a negar leitura pelo sistema operacional. Se houver exigência institucional de impedir leitura direta ou adulteração de contas STUDENT por terceiros, a arquitetura atual precisará ser reavaliada; não prometer segurança que não decorre das ACLs e do modelo de arquivos.

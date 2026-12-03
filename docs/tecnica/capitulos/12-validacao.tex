@@ -1,0 +1,88 @@
+\section{Qualidade, testes e resultados da candidata}
+\subsection{Candidata de entrega de 30/11/2026}
+O relatório consolidado de manutenção identifica a candidata \code{da9d8fd}, build \path{1.0.2-da9d8fd677df-20261130T181208383440Z}. Esta remove o curso do cadastro discente e mantém os cursos dos trabalhos. O relatório registra testes direcionados: 174/176 inicialmente, dois testes que exigiam o campo removido foram atualizados e aprovados, e cinco casos novos. Self-test 6/6 na candidata e na cópia de entrega; QA-smoke 16/16 nos plugins offscreen e windows, sem quedas. Não foi repetida a suíte completa após a alteração. A versão anterior \code{af1c387} registrou 686/686 antes do ajuste textual de acessibilidade, interface real Windows 35/35 e manifesto 359/359. Não somar esses resultados nem atribuí-los à nova candidata. \cite{manutencao}
+\begin{lstlisting}
+SHA-256 EXE: 7ada0c76a137ea1b028a4a0252d86cacfe8d1e581be0c08d6fe8aa41112003ce
+SHA-256 ZIP: 13d9bf06469d245e11e9921a664db09d8667f539be172eb19e499d87efa584db
+SHA-256 fonte: 7c4d9acd05068d34c967810a9612528965f658fe72812ff437eec0a992874e46
+\end{lstlisting}
+O autor informou em 02/12/2026 que a aplicação foi entregue à Fatec. A documentação não comprova o hash da instalação real nem os resultados de cada teste presencial. Registre-os na ficha institucional. Os testes acima são resultados reportados, não reexecutados nesta revisão.
+
+\subsection{Identidade e evidências}
+A referência histórica dos testes de parser e DOCX é a versão 1.0.2 de commit \code{06fd5e63d972}, com build \path{1.0.2-06fd5e63d972-20261130T145716132137Z}. O commit documental \code{81ba9ec} foi consultado no PR \#7; o relatório afirma que comentários/docstrings não alteraram a AST funcional e que o pacote anterior permaneceu homologável. Os números abaixo provêm dos relatórios de validação, não de reexecução nesta elaboração documental.
+\begin{tabularx}{\linewidth}{P{3.3cm}Y}
+\toprule Artefato & SHA-256 registrado\\\midrule
+ZIP & \path{832e8df11f1b5f44b8e196c0b568c7abe0990bd2122235796d00ca69136613cd}\\
+EXE & \path{e211e7ff2be9034a1bdfb22427ff738d40dc1cc4d0d4d04d462fb92db45590ee}\\
+Fonte & \path{2e93f9332f060d58eb0e9ba502feeccdb02fc32184e4754defd0c13e9a8268b3}\\
+Conteúdo & 359 arquivos; 155 MB segundo o relatório.\\
+\bottomrule
+\end{tabularx}
+\source{Relatório dos ajustes finais \cite{ajustes}}
+\subsection{Matriz de evidências de teste}
+\begin{longtable}{P{5.5cm}P{9.3cm}}
+\toprule Ensaio & Resultado registrado para 06fd5e6\\\midrule\endhead
+Suíte automatizada & 636 aprovados, 0 reprovados; 69 casos novos; 684,97 s no ambiente de validação.\\
+Compilação e dependências & compileall e pip check aprovados.\\
+Self-test & 6 de 6.\\
+QA-smoke do EXE & 19 de 19 execuções, sem evento de queda observado.\\
+Amostra real isolada & 36 de 36 verificações; 23 originais preservados por SHA-256.\\
+Contas, administração, falhas e concorrência & 53 de 53.\\
+Conversão DOCX & LibreOffice real: lote, dois processos, timeout, arquivo inválido e documento hostil ensaiados.\\
+Interface real & Importação de DOCX, criação do derivado, consulta sem conversor, revisão, listas, primeira execução e reinício. Duas verificações do roteiro foram inconclusivas; derivado conferido e reinícios repetidos.\\
+Backup e restauração & 31 arquivos no ensaio com derivado; derivado presente.\\
+Rollback & Ensaio com pacote 1.0.1 aprovado; leitura de seis documentos e integridade com derivado ensaiadas no código da 1.0.1. Resolver diários antes do retorno.\\
+\bottomrule
+\end{longtable}
+\source{Relatório dos ajustes finais \cite{ajustes}}
+A validação anterior, da candidata \code{1ec6b70}, registrou 25/25 verificações de interface local e UNC loopback, 18/18 com mouse e teclado e 39/39 execuções de QA-smoke. Esses números são históricos e não devem ser somados aos resultados da candidata 06fd5e6 como se fossem a mesma bateria. O teste de hostname com UNC é simulado e a rede física da Fatec não foi testada nesses relatórios \cite{validacao,manutencao}.
+\subsection{Avaliação do parser}
+A amostra contém 23 arquivos (18 acadêmicos, 3 não acadêmicos e 2 inválidos). Foi reutilizada ao longo do desenvolvimento, sem validação independente de generalização. O gabarito de palavras-chave foi conferido contra as seções; outros campos foram comparados com o gabarito anterior, com uma referência de título não confirmada. Não há DOCX acadêmico legível nem documentos digitalizados sem texto na amostra. Precisão e cobertura são as métricas reportadas, calculadas nos casos avaliáveis, não sobre campos inexistentes ou indeterminados.
+\begin{tabularx}{\linewidth}{Yrrrr}
+\toprule Campo & Certos & Errados & Precisão & Cobertura\\\midrule
+Título & 17 & 0 & 100\% & 94\%\\
+Autores & 18 & 0 & 100\% & 100\%\\
+Orientador & 16 & 0 & 100\% & 100\%\\
+Ano & 15 & 0 & 100\% & 100\%\\
+Curso & 14 & 1 & 93\% & 93\%\\
+Resumo & 16 & 0 & 100\% & 100\%\\
+Palavras-chave & 14 & 0 & 100\% & 100\%\\
+Tipo & 16 & 0 & 100\% & 100\%\\
+\bottomrule
+\end{tabularx}
+\source{Tabela por campo do relatório dos ajustes finais \cite{ajustes}}
+Há um título ausente na tabela agregada. O relatório descreve a referência de título D16 como não confirmada e informa ambiguidade em D01; não se deve interpretar os 100\% de precisão como comprovação de todos os títulos. O curso divergente em D01 exige revisão, e D06, D07 e D16 não possuem ano identificável. A regra de importação preserva o curso escolhido pelo operador.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.45cm,y=.65cm,font=\small]
+\foreach \v/\y/\lab/\c in {14/3/Aprovados/secondarycolor,4/2/Acadêmicos em revisão/headercolor,3/1/Não acadêmicos em revisão/secondarycolor!55,2/0/Inválidos recusados/headercolor!55}{\node[anchor=east] at (-.2,\y+.27) {\lab};\fill[\c] (0,\y) rectangle (\v,\y+.52);\node[anchor=west] at (\v+.2,\y+.26) {\v};}
+\end{tikzpicture}\caption{Destino dos 23 arquivos na amostra real}\source{Relatório dos ajustes finais \cite{ajustes}}\end{figure}
+\subsection{Palavras-chave e fidelidade DOCX}
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule Indicador & Antes & Depois\\\midrule
+Termos corretos & 56 & 57\\
+Termos indevidos / ausentes & 1 / 1 & 0 / 0\\
+Precisão e cobertura por termo & 98,2\% & 100\%\\
+Listas integralmente corretas & 13 & 14\\
+Casos sintéticos corretos (de 38) & 31 & 38\\
+Lista errada aprovada (sintéticos) & 7 & 0\\
+\bottomrule
+\end{tabularx}
+\source{Relatório dos ajustes finais \cite{ajustes}}
+Nenhum dos 14 trabalhos aprovados automaticamente apresentou campo incorreto segundo a referência utilizada. Não houve aprovação automática de documento não acadêmico; não houve regressão na amostra. Os resultados de palavras-chave são específicos da amostra, não garantia universal. A extração da amostra completa levou de 1,8 a 2,0 s no ambiente medido.
+
+A conversão DOCX foi ensaiada com documento sintético de oito páginas criado no Word. LibreOffice manteve oito páginas, imagens, tabelas, cabeçalhos, rodapés e orientação; o leitor interno produziu três páginas de apresentação simplificada. Houve substituição de fonte ausente. Primeira conversão: 76 a 89 s; seguintes: 14 a 16 s; memória de 450 a 630 MB durante a conversão. O documento não representa todos os DOCX acadêmicos. A candidata mantém alternativa interna em falha e não obriga instalar conversor nos clientes.
+\subsection{Rastreabilidade de regressão}
+\begin{longtable}{P{4.1cm}P{10.7cm}}
+\toprule Área & Arquivos de teste exemplares (em tests/)\\\midrule\endhead
+Configuração/SMB & \path{test_server_execution.py}, \path{test_library_root.py}, \path{test_etapa02_settings_session.py}, \path{test_etapa13_infra_acl.py}.\\
+Autenticação & \path{test_authentication.py}, \path{test_account_hardening.py}, \path{test_real_auth.py}.\\
+Concorrência e acervo & \path{test_shared_file_lock.py}, \path{test_local_storage.py}, \path{test_etapa13_acervo_concorrente.py}, \path{test_archive_delete.py}.\\
+Parser/revisão & \path{test_metadata_extraction.py}, \path{test_parser_hardening.py}, \path{test_palavras_chave.py}, \path{test_revisao_motivos.py}.\\
+DOCX e viewer & \path{test_docx_preview.py}, \path{test_documents.py}, \path{test_viewer.py}, \path{test_viewer_infra.py}.\\
+Histórico e filtros & \path{test_settings_and_logs.py}, \path{test_log_presentation.py}, \path{test_combo.py}, \path{test_search.py}.\\
+Integração e entrega & \path{test_etapa18_delivery.py}, \path{test_final_integration.py}, \path{test_validacao_final_ui.py}.\\
+\bottomrule
+\end{longtable}
+\source{Árvore do repositório e CONTRIBUTING \cite{contrib}}
+\subsection{Parecer e pendências}
+A entrega foi informada pelo autor. Não foi apresentada ficha presencial preenchida nesta revisão. A instituição deve guardar seus resultados de ACL e leitura direta, duas estações físicas, antivírus, acessibilidade, Excel, desempenho e LibreOffice. Licenciamento, titularidade, marcas e aceite continuam sem comprovação documental aqui. O cadastro sem curso foi validado por testes direcionados e smokes na da9d8fd, segundo o relatório consolidado.

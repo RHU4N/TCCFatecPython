@@ -1,0 +1,107 @@
+\section{Persistência e contratos de dados}
+\subsection{Estrutura física}
+A fonte de verdade é o sistema de arquivos. Não existe tabela SQL, ORM ou índice central obrigatório. Cada trabalho possui uma pasta própria; os serviços consultam os metadados e mantêm um índice incremental em memória. A organização permite backup convencional, mas não autoriza edição manual dos JSONs em produção.
+\begin{lstlisting}
+BibliotecaTCC/
+  App/
+    BibliotecaTcc.exe
+    _internal/
+    Data/settings.json
+    Data/instalacao.json
+  Library/
+    Entrada/
+    TCCs/<CURSO>/<UUID>/
+      document.pdf ou document.docx
+      metadata.json
+      .visualizacao.pdf       # opcional (DOCX)
+      .visualizacao.json      # opcional (DOCX)
+    Lixeira/<UUID>/
+      document.pdf ou document.docx
+      metadata.json
+      deletion_info.json
+    Contas/
+      admins.json
+      installation.json
+      admin_recovery.json
+      recovery.json
+      students/users.json
+      users.json              # legado, se existir
+    Dados/
+      courses.json
+      allowed_email_domains.json
+      app_settings.json
+      operacoes/
+      lotes/
+      importacoes-preparo/
+    Logs/AAAA-MM-DD/<PC>_<UUID>.jsonl
+\end{lstlisting}
+\source{LibraryPaths, manual de implantação e handoff \cite{handoff,deploy}}
+As pastas administrativas e os arquivos auxiliares podem ser criados sob demanda. A consulta de uma biblioteca existente não deve depender de acesso a Entrada ou Lixeira. O nome de pasta de curso é determinístico: caracteres inválidos ou nomes reservados no Windows são tratados e recebem sufixo de hash quando necessário. Alterar \code{safe_course_folder_name} sem migração pode invalidar referências anteriores.
+\subsection{Modelo de domínio e relacionamentos}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=8mm and 8mm]
+\node[component,text width=52mm] (course) {\textbf{Curso (cadastro)}\\ID, nome, apelidos, ativo};
+\node[component,below left=15mm and -10mm of course,text width=53mm] (tcc) {\textbf{Tcc}\\id, título, autores, curso\\status, sha256, evidências};
+\node[component,below right=15mm and -10mm of course,text width=53mm] (user) {\textbf{User}\\id, RA, e-mail\\papel, hash, salt};
+\node[component,below=of tcc,text width=53mm] (doc) {\textbf{Documento original}\\referencia\_documento\\PDF ou DOCX};
+\node[component,below=of user,text width=53mm] (session) {\textbf{SessionContext}\\session\_id, user\_id\\computer\_name, login\_time};
+\node[component,below=10mm of session,text width=53mm] (log) {\textbf{Evento JSONL}\\sessionId, computerName\\eventType, tccId};
+\draw[flow](tcc)--node[left,font=\scriptsize]{curso} (course);
+\draw[flow](tcc)--node[left,font=\scriptsize]{1 original} (doc);\draw[flow](user)--(session);\draw[flow](session)--(log);\draw[flow,dashed](tcc.east) -- ++(5mm,0) |- (log.west);
+\end{tikzpicture}\caption{Modelo lógico de domínio (classes e registros principais)}\figsource\end{figure}
+As associações são lógicas, não chaves estrangeiras impostas por banco de dados. Um usuário pode abrir várias sessões ao longo do tempo; uma sessão pode registrar vários eventos; eventos de consulta podem referenciar o ID de um trabalho. Um trabalho possui um original e, para DOCX, pode possuir um derivado opcional. O curso do trabalho pode ser resolvido pelo nome e por apelidos. O campo curso na conta discente é legado, não representa uma associação obrigatória nem uma autorização de acesso. O ID interno do trabalho é estável; a exibição do nome de curso pode mudar sem renomear a pasta.
+\subsection{Dicionário de metadados}
+\begin{longtable}{P{4.5cm}P{2.2cm}P{8cm}}
+\toprule Campo em \code{metadata.json} & Tipo & Semântica\\\midrule\endhead
+\code{id} & string & Identificador estável do registro.\\
+\code{titulo} & string & Título completo; obrigatório para aprovação.\\
+\code{autores} & lista de strings & Autores, em grafia original; obrigatório.\\
+\code{curso} & string & Curso escolhido pelo operador; obrigatório.\\
+\code{orientador} & string & Orientador identificado; pode estar ausente.\\
+\code{ano} & string & Ano plausível; obrigatório para aprovação.\\
+\code{palavras_chave} & lista de strings & Termos declarados no trabalho, sem tradução inventada.\\
+\code{resumo} & string & Resumo extraído, quando presente.\\
+\code{tipo_documental} & string & Classificação documental; padrão TCC.\\
+\code{referencia_documento} & string & Referência relativa controlada para o original.\\
+\code{status} & string & ATIVO, REVISAO ou ARQUIVADO.\\
+\code{sha256} & string & Hash SHA-256 dos bytes do documento original.\\
+\code{nome_arquivo_original} & string & Nome do arquivo no momento da importação.\\
+\code{origem_metadados} & string & Identificação da origem dos metadados.\\
+\code{campos_editados_manual} & lista de strings & Campos com decisão humana preservada no reprocessamento.\\
+\code{status_anterior} & string & Estado anterior utilizado na recuperação/restauração.\\
+\code{evidencias_metadados} & objeto & Evidências e informações de extração por campo; base para alertas.\\
+\code{importado_em}, \code{atualizado_em} & strings & Registros temporais de importação e alteração.\\
+\bottomrule
+\end{longtable}
+\source{Classe Tcc em \cite{modelos}}
+Valores padrão permitem ler versões antigas. Estado desconhecido é tratado como REVISAO. Tipos inválidos são recusados; dados legados não devem ser apagados para resolver erros de leitura. O exemplo abaixo é apenas um recorte ilustrativo (não um arquivo pronto para importar).
+\begin{lstlisting}
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "titulo": "Sistema de consulta academica",
+  "autores": ["Pessoa Exemplo"],
+  "curso": "DSM",
+  "ano": "2026",
+  "palavras_chave": ["Banco de Dados", "Acessibilidade"],
+  "status": "REVISAO",
+  "campos_editados_manual": ["curso"]
+}
+\end{lstlisting}
+\subsection{Outros arquivos e compatibilidade}
+\begin{longtable}{P{5.3cm}P{9.5cm}}
+\toprule Arquivo & Contrato e cuidados\\\midrule\endhead
+\path{Contas/admins.json} & Única autoridade de ADMIN; somente equipe Windows autorizada grava.\\
+\path{Contas/students/users.json} & Alunos, sempre STUDENT pela origem; escrita necessária ao autocadastro.\\
+\path{Contas/installation.json} & Marcador de instalação inicializada; protege contra bootstrap indevido.\\
+\path{Contas/admin_recovery.json} & Material de recuperação administrativa em hash; proteger ACL e backup.\\
+\path{Contas/recovery.json} & Códigos de recuperação de alunos em hash com controle de validade.\\
+\path{Contas/users.json} & Formato legado; preservar, migrar administradores com decisão explícita.\\
+\path{Dados/courses.json} & Cadastro versão 2 com IDs, nomes, apelidos e estado ativo; formato antigo legível.\\
+\path{Dados/allowed_email_domains.json} & Domínios permitidos; igualdade exata, não comprova existência do e-mail.\\
+\path{Dados/app_settings.json} & Preferências comuns: cache, captura e inatividade.\\
+\path{Dados/operacoes/} & Diário de movimentações, incluindo mudança de curso; não apagar para esconder falha.\\
+\path{Dados/lotes/} & Planos e progresso de importação; retomada mediante validação.\\
+\path{Dados/importacoes-preparo/} & Preparação antes de publicação atômica; acesso restrito.\\
+\path{Logs/} & Histórico em JSON Lines; um objeto por evento, arquivo por sessão e dia UTC.\\
+\bottomrule
+\end{longtable}

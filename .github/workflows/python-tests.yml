@@ -1,0 +1,73 @@
+name: Python Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+jobs:
+  tests:
+    name: Compile and test (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Verify and install the locked wheels
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+      - name: Compile and execute tests
+        run: |
+          python -m compileall -q src scripts tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests
+
+  portable-build:
+    name: Build and verify the Windows candidate
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          architecture: x64
+      - name: Build and verify the candidate in isolation
+        shell: pwsh
+        run: ./scripts/build_fatec.ps1 -SkipTests
+      - name: Record verification for the PR
+        uses: actions/upload-artifact@v7
+        with:
+          name: BibliotecaFatec-verificacao-${{ github.sha }}
+          path: |
+            dist/etapa18/*/build.json
+            dist/etapa18/*/sbom.cdx.json
+            dist/etapa18/*/selecao.json
+            dist/etapa18/*/MANIFEST.sha256
+            dist/etapa18/*/PACOTE.sha256
+            dist/etapa18/*/wheels.json
+            dist/etapa18/*/inventario-arquivos.json
+            dist/etapa18/*/evidencias-*/stress.json
+          if-no-files-found: error
+          retention-days: 14

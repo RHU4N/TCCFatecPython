@@ -1,0 +1,52 @@
+\section{Implantação em Windows e rede SMB}
+\subsection{Pré-requisitos e planejamento}
+A implantação requer estações Windows x64 compatíveis com o pacote, servidor de arquivos SMB, contas Windows distintas, espaço de armazenamento e backup, caminho UNC acessível, permissões de execução e aprovação do antivírus institucional. Não há necessidade de Python, pip, Word ou internet nos computadores dos estudantes. A instalação opcional do LibreOffice deve ocorrer apenas na estação que importa DOCX. Os recursos mínimos de memória e desempenho devem ser confirmados nas máquinas reais; os resultados locais não constituem especificação mínima homologada.
+
+Antes da distribuição definitiva, obter aceite da licença, dos avisos e do código correspondente, e aprovação institucional das ACLs e da possibilidade de leitura direta. A homologação pode ser planejada em biblioteca isolada sem inserir acervo ou contas reais antes das autorizações.
+\subsection{Procedimento da candidata confirmada}
+\begin{enumerate}
+\item Obtenha o ZIP exato identificado no relatório e confira seu SHA-256. Extraia a pasta completa em local autorizado. Não copie somente o EXE: a pasta \code{_internal} é obrigatória e pertence ao mesmo build.
+\item Separe as pastas \code{App} e \code{Library} no compartilhamento. A TI deve utilizar caminho UNC curto e direto, sem pontos de redirecionamento rejeitados pelo validador, e manter TCCs, Lixeira e preparo no mesmo volume.
+\item Na candidata da9d8fd, abra o EXE como responsável autorizado, selecione a raiz, teste acesso e confirme. Na versão de reserva 06fd5e6, copie o exemplo de configuração para \path{App/Data/settings.json} e informe o caminho real. Use a identidade Windows autorizada. O exemplo abaixo é fictício.
+\end{enumerate}
+\begin{lstlisting}
+{
+  "library_root": "\\\\SERVIDOR\\BibTCC\\Library",
+  "viewer_cache_size": 3,
+  "capture_protection_enabled": true
+}
+\end{lstlisting}
+\begin{enumerate}[resume]
+\item Configure ACLs segundo a matriz anterior. Teste leitura e execução como aluno, e escrita administrativa como equipe. Não compartilhe credenciais de Windows entre perfis de autorização distintos.
+\item Abra o EXE com a identidade administrativa. Em biblioteca realmente nova, crie o primeiro ADMIN, guarde a chave de recuperação fora do compartilhamento e cadastre cursos ativos. Em biblioteca existente, faça login com as contas já cadastradas.
+\item Em cada estação, crie um atalho Windows (.lnk) para o endereço abaixo, adaptado à rede real. Não gere um EXE por máquina. O programa usa a localização do executável, não o campo ``Iniciar em'' do atalho.
+\end{enumerate}
+\begin{lstlisting}
+\\SERVIDOR\BibTCC\App\BibliotecaTcc.exe
+\end{lstlisting}
+\begin{enumerate}[resume]
+\item Em Administração > Configurações, execute Testar acesso, confira os caminhos, o hostname e a versão. Realize login, importação e consulta de arquivos sintéticos em duas estações, conferindo os eventos no Histórico.
+\item Registre a identidade do build, o responsável, o resultado da homologação e as limitações aceitas. Mantenha uma cópia institucional do fonte, pacote, avisos, documentação e backup em locais adequados.
+\end{enumerate}
+\note{A seleção gráfica foi validada na candidata af1c387 e mantida na da9d8fd segundo o relatório de continuidade. Preserve settings.json e instalacao.json na atualização. O rollback de da9d8fd para as candidatas de reserva não foi comprovado; não use sobre a biblioteca existente sem backup e validação isolada.}
+\subsection{Precedência e alteração posterior da raiz}
+A prioridade de endereço é \code{TCC_LIBRARY_ROOT} (ou \code{TCC_STORAGE_PATH} legado), depois \path{App/Data/settings.json}, depois a raiz padrão quando aplicável; numa instalação nova sem configuração, o seletor gráfico permite escolher o destino. Caminhos relativos são resolvidos a partir de App; caminhos UNC evitam dependência de letra de unidade mapeada. Uma variável de ambiente por estação pode apontar para outra biblioteca, portanto deve ser auditada antes da homologação. Não usar um override de desenvolvimento em uma estação real.
+
+O administrador pode selecionar outro endereço em Administração > Configurações, testar acesso e salvar. A gravação requer permissão Windows sobre a configuração central. Reiniciar todas as estações para aplicar. Essa mudança não move dados, contas, logs ou metadados. Faça backup e confirme a identidade do destino antes de alterar. Um caminho incorreto pode tornar o acervo indisponível; não inicializar uma segunda biblioteca para contornar erro de rede.
+\screen{configuracoes.png}{Configurações administrativas e endereço do armazenamento}{fig:config}
+\subsection{Checklist presencial mínimo}
+\begin{longtable}{P{5.5cm}P{9.3cm}}
+\toprule Verificação & Evidência a registrar\\\midrule\endhead
+Duas estações SMB reais & Abrir mesmo EXE e consultar mesmo catálogo simultaneamente; confirmar hostnames distintos no Histórico.\\
+ACL de aluno & App somente leitura; não alterar contas ADMIN, acervo ou áreas restritas; autocadastro e criação de log funcionam.\\
+ACL de administração & Importar, revisar, editar, mover e restaurar em biblioteca de teste; verificar permissões sem elevar privilégios.\\
+Rede e falhas & Em ambiente isolado, interromper conexão e restaurar; não abrir bootstrap indevido.\\
+Antivírus / SmartScreen & Confirmar execução e política institucional sem desabilitar proteções.\\
+Documentos & PDF e DOCX autorizados; derivado com fontes e conversor da estação real; avaliar desempenho.\\
+Acessibilidade & Teclado, Narrador/NVDA, DPI e resolução reais; testar leitor de tela com usuários autorizados.\\
+Histórico & Eventos de dois computadores; CSV no Excel institucional, sem interpretação indevida de fórmulas.\\
+Backup / restauração & Verificar e restaurar cópia isolada; confirmar leitura e hashes.\\
+Aceite & Documentar licença, acesso direto, ACLs, custódia da chave, política de dados e responsáveis.\\
+\bottomrule
+\end{longtable}
+\source{Manual, runbook e checklist presencial \cite{deploy,runbook,checklist}}

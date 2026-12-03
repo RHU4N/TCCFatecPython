@@ -1,0 +1,52 @@
+\section{Contexto, finalidade e requisitos}
+\subsection{Problema e objetivo}
+O projeto de estágio supervisionado surgiu da necessidade de organizar a consulta de trabalhos de conclusão de curso (TCCs) na biblioteca da Fatec Cotia. Em vez de depender da navegação manual por pastas e da leitura de nomes de arquivos, o sistema apresenta um catálogo pesquisável com metadados acadêmicos e um visualizador de consulta. A equipe da biblioteca realiza o cadastro, a conferência, a manutenção e a organização do acervo.
+
+A solução deve aproveitar a infraestrutura Windows e o servidor de arquivos existentes, sem contratação de serviços externos nem dependência de conexão com a internet. A rede interna é necessária quando os dados estão em um compartilhamento. O aplicativo não é um repositório web de acesso público nem uma integração com o sistema acadêmico institucional.
+\subsection{Escopo e evolução}
+Foram considerados protótipos em Google Apps Script, C\# e Python. A implementação de referência é Python/PySide6; o protótipo C\# é histórico e não integra a versão instalada. A alternativa em nuvem não é a arquitetura adotada. A decisão de manter arquivos convencionais reduz a infraestrutura a administrar, mas transfere parte da segurança e da disponibilidade à configuração do Windows e do compartilhamento \cite{handoff,readme}.
+
+\textbf{Fora do escopo:} OCR de documentos digitalizados, autenticação por SIGA/Entra ID, validação oficial de matrícula, sincronização com nuvem, aplicativo móvel, publicação pública do acervo, serviço de e-mail e proteção absoluta contra cópia. Não confundir o futuro acesso público ao código com acesso público aos TCCs.
+\subsection{Atores e responsabilidades}
+\begin{tabularx}{\linewidth}{P{3cm}Y}
+\toprule Ator & Responsabilidade\\\midrule
+Aluno (STUDENT) & Autocadastro local, autenticação, consulta dos trabalhos aprovados, pesquisa, leitura, alteração e recuperação de senha.\\
+Biblioteca (ADMIN) & Importação, revisão, aprovação, manutenção de cursos e usuários, arquivamento, Lixeira, integridade, histórico e preferências.\\
+TI / manutenção & Permissões Windows, configuração central, backup, distribuição, atualização, recuperação, suporte e validação da rede. Não é um terceiro papel da aplicação.\\
+\bottomrule
+\end{tabularx}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 9mm]
+\node[component,text width=24mm] (a) {Aluno};
+\node[component,below=20mm of a,text width=24mm] (b) {Biblioteca};
+\node[component,below=20mm of b,text width=24mm] (c) {TI};
+\node[component,right=of a,text width=65mm] (d) {Autocadastro, login, pesquisa, consulta};
+\node[component,right=of b,text width=65mm] (e) {Importação, revisão, gestão, histórico};
+\node[component,right=of c,text width=65mm] (f) {SMB, ACL, atualização, backup};
+\draw[flow](a)--(d);\draw[flow](b)--(e);\draw[flow](c)--(f);\draw[flow](b.east) -- ++(4mm,0) |- (d.west);
+\begin{scope}[on background layer]\node[draw=secondarycolor,dashed,rounded corners,fit=(d)(e),inner sep=5mm,label=above:{\small Aplicação desktop}]{};\end{scope}
+\end{tikzpicture}\caption{Visão de casos de uso por ator (simplificada)}\figsource\end{figure}
+\subsection{Requisitos funcionais e não funcionais}
+A identificação a seguir é editorial: organiza o comportamento documentado, não pretende reproduzir os identificadores originais do backlog.
+\begin{longtable}{P{1.2cm}P{5.1cm}P{8.2cm}}
+\toprule ID & Requisito & Critério técnico de aceite\\\midrule\endhead
+RF01 & Configuração e primeiro ADMIN & Somente instalação nova autorizada; preservar dados e não reabrir bootstrap em falhas.\\
+RF02 & Contas e sessão & Autocadastro STUDENT, login separado ADMIN, troca de senha, recuperação offline e logout.\\
+RF03 & Catálogo & Busca combinada por código, título, autor, curso, orientador, ano, resumo, palavras-chave e tipo.\\
+RF04 & Consulta de documento & PDF e DOCX, navegação, zoom, marca-d'água, restrições de interface.\\
+RF05 & Importação & Arquivos ou pastas, Entrada, lote em segundo plano, validação e duplicidade por SHA-256.\\
+RF06 & Metadados & Extração local, evidências por campo, classificação conservadora e revisão explícita.\\
+RF07 & Gestão do acervo & Editar, aprovar, arquivar, restaurar e Lixeira recuperável.\\
+RF08 & Administração & Gerenciar cursos, alunos, administradores e preferências autorizadas.\\
+RF09 & Integridade e histórico & Verificar inconsistências, registrar eventos e exportar CSV.\\
+RF10 & Manutenção & Backup, verificação, restauração e atualização do pacote portátil.\\\midrule
+RN01 & Operação offline & Sem internet, API externa, banco de dados dedicado ou serviço pago.\\
+RN02 & Portabilidade & Windows x64; executar o pacote completo sem Python instalado nos clientes.\\
+RN03 & Concorrência & Evitar duplicidade, gravação parcial e sobrescrita silenciosa em operações simultâneas.\\
+RN04 & Segurança & ACL do Windows, papéis, PBKDF2, limitação de tentativas, validação de caminhos.\\
+RN05 & Usabilidade & Pesquisa, listas pesquisáveis, responsividade, foco e navegação por teclado.\\
+RN06 & Manutenibilidade & Fontes versionadas, testes, documentação, compatibilidade e rollback documentado.\\
+RN07 & Privacidade & Sem telemetria; dados reais e credenciais fora do repositório.\\
+\bottomrule
+\end{longtable}
+\source{Matriz de funcionalidades, handoff e relatório dos ajustes finais \cite{matriz,handoff,ajustes}}

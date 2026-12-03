@@ -1,0 +1,149 @@
+\providecommand{\abntreprintinfo}[1]{%
+ \citeonline{#1}}
+\setlength{\labelsep}{0pt}\begin{thebibliography}{}
+\providecommand{\abntrefinfo}[3]{}
+\providecommand{\abntbstabout}[1]{}
+\abntbstabout{v-1.9.7 }
+
+\bibitem[Barbosa 2026]{template}
+\abntrefinfo{Barbosa}{BARBOSA}{2026}
+{BARBOSA, F. \emph{Template Fatec: artefatos do projeto de software}. 2026.
+  Template adaptado no repositório RHU4N/template-Fatec, licença MIT.
+Dispon{\'\i}vel em: \url{https://github.com/RHU4N/template-Fatec}. Acesso em:
+  30 nov. 2026.}
+
+\bibitem[Silva 2026]{ajustes}
+\abntrefinfo{Silva}{SILVA}{2026a}
+{SILVA, R. S.~d. \emph{Ajustes finais: DOCX, parser e Central de Revisão}.
+  2026. Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/homologacao/AJUSTES\_FINAIS\_DOCX\_PARSER\_REVISAO.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{auth}
+\abntrefinfo{Silva}{SILVA}{2026b}
+{SILVA, R. S.~d. \emph{Autenticação local e contexto de sessão}. 2026.
+  Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/src/services/authentication.py}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{readme}
+\abntrefinfo{Silva}{SILVA}{2026c}
+{SILVA, R. S.~d. \emph{Biblioteca Fatec Cotia: README}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/README.md}. Acesso em:
+  30 nov. 2026.}
+
+\bibitem[Silva 2026]{checklist}
+\abntrefinfo{Silva}{SILVA}{2026d}
+{SILVA, R. S.~d. \emph{Checklist presencial}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/homologacao/CHECKLIST\_PRESENCIAL.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{contrib}
+\abntrefinfo{Silva}{SILVA}{2026e}
+{SILVA, R. S.~d. \emph{Como contribuir}. 2026. Repositório TCCFatecPython,
+  ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/CONTRIBUTING.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{build}
+\abntrefinfo{Silva}{SILVA}{2026f}
+{SILVA, R. S.~d. \emph{Compilar e verificar a candidata no Windows}. 2026.
+  Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/BUILD\_FATEC.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{lock}
+\abntrefinfo{Silva}{SILVA}{2026g}
+{SILVA, R. S.~d. \emph{Dependências bloqueadas por hash}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/requirements-build.txt}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{handoff}
+\abntrefinfo{Silva}{SILVA}{2026h}
+{SILVA, R. S.~d. \emph{Handoff técnico: Etapa 18}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/homologacao/ETAPA\_18\_HANDOFF.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{licencas}
+\abntrefinfo{Silva}{SILVA}{2026i}
+{SILVA, R. S.~d. \emph{Licenças e avisos da candidata}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/LICENCAS\_FATEC.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{deploy}
+\abntrefinfo{Silva}{SILVA}{2026j}
+{SILVA, R. S.~d. \emph{Manual de instalação e implantação}. 2026.
+  Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/DEPLOY\_FATEC.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{matriz}
+\abntrefinfo{Silva}{SILVA}{2026k}
+{SILVA, R. S.~d. \emph{Matriz de funcionalidades}. 2026. Registro interno de
+  homologação, mantido no histórico privado do projeto.
+Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{modelos}
+\abntrefinfo{Silva}{SILVA}{2026l}
+{SILVA, R. S.~d. \emph{Modelo de domínio Tcc}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/src/models/tcc.py}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{manutencao}
+\abntrefinfo{Silva}{SILVA}{2026m}
+{SILVA, R. S.~d. \emph{Preparação para manutenção e continuidade}. 2026.
+  Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/homologacao/MANUTENCAO\_E\_CONTINUIDADE.md}.
+  Acesso em: 2 dez. 2026.}
+
+\bibitem[Silva 2026]{runbook}
+\abntrefinfo{Silva}{SILVA}{2026n}
+{SILVA, R. S.~d. \emph{Runbook Fatec}. 2026. Repositório TCCFatecPython, ramo
+  main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/RUNBOOK\_FATEC.md}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{parser}
+\abntrefinfo{Silva}{SILVA}{2026o}
+{SILVA, R. S.~d. \emph{Serviço de extração de metadados}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/src/services/metadata\_extraction\_service.py}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{logs}
+\abntrefinfo{Silva}{SILVA}{2026p}
+{SILVA, R. S.~d. \emph{Serviço de histórico em JSONL}. 2026. Repositório
+  TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/src/services/log\_service.py}.
+  Acesso em: 30 nov. 2026.}
+
+\bibitem[Silva 2026]{validacao}
+\abntrefinfo{Silva}{SILVA}{2026q}
+{SILVA, R. S.~d. \emph{Validação final da candidata 1.0.2}. 2026.
+  Repositório TCCFatecPython, ramo main.
+Dispon{\'\i}vel em:
+  \url{https://github.com/RHU4N/TCCFatecPython/blob/main/docs/homologacao/VALIDACAO\_FINAL\_CANDIDATA.md}.
+  Acesso em: 30 nov. 2026.}
+
+\end{thebibliography}

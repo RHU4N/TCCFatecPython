@@ -1,0 +1,46 @@
+\section{Catálogo e ciclo de vida do acervo}
+\subsection{Consulta e pesquisa}
+O catálogo lê os registros em disco e os mantém em memória para consultas e filtros. A função de normalização remove diferenças de caixa, acentos e espaços repetidos na comparação; os valores originais continuam armazenados. A pesquisa combina termos, inclusive fora de ordem, e filtros por atributos. O código do trabalho também é pesquisável. A interface exibe 30 cartões por lote e permite carregar mais; as tabelas administrativas têm paginação e pesquisa com debounce.
+
+Os filtros dinâmicos utilizam listas pesquisáveis. Digitar no campo apenas apresenta sugestões; confirmar modifica o índice e aciona o filtro. Enter confirma, Esc restaura e texto inexistente não cria opção. A roda do mouse sem foco não muda o valor. O contrato de \code{currentData()} deve continuar estável. Cursos, palavras-chave, anos e orientadores podem ser filtrados sem destruir a grafia original.
+\screen{catalogo.png}{Catálogo de trabalhos}{fig:catalogo}
+\screen{filtros.png}{Pesquisa e filtros pesquisáveis}{fig:filtros}
+\subsection{Fluxo de importação}
+O operador escolhe curso ativo e documentos PDF/DOCX individuais, múltiplos ou pastas. O curso informado é a decisão administrativa e prevalece sobre a sugestão do parser; divergência gera aviso de revisão. A sincronização de Entrada usa o mesmo motor de lotes. Não há necessidade de copiar manualmente documentos para o caminho final de cada curso.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+\node[component,text width=70mm] (a) {Selecionar origem e curso ativo};
+\node[component,below=of a,text width=70mm] (b) {Validar formato, estrutura e hash da origem};
+\node[decision,below=of b] (c) {Válido e novo?};
+\node[component,right=of c,text width=36mm] (x) {Recusar ou informar duplicidade; preservar origem};
+\node[component,below=of c,text width=70mm] (d) {Extrair metadados e evidências; decidir status};
+\node[component,below=of d,text width=70mm] (e) {Preparar cópia e metadados; conferir SHA-256};
+\node[component,below=of e,text width=70mm] (f) {Lock de catálogo; revalidar e publicar pasta};
+\node[component,below=of f,text width=70mm] (g) {Registrar resultado; derivado DOCX opcional};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--node[above,font=\scriptsize]{não}(x);\draw[flow](c)--node[right,font=\scriptsize]{sim}(d);\draw[flow](d)--(e);\draw[flow](e)--(f);\draw[flow](f)--(g);
+\end{tikzpicture}\caption{Atividade de importação (visão conceitual)}\figsource\end{figure}
+A duplicidade é avaliada pelo SHA-256 do original, inclusive contra registros arquivados, Lixeira e itens do lote. Dois nomes diferentes com os mesmos bytes representam conteúdo duplicado. O hash não substitui autorização nem comprova autoria. A publicação usa a pasta de preparo e a transação de catálogo; revalidação sob lock evita dois vencedores simultâneos.
+
+A importação em segundo plano permite continuar a administração e a revisão. O lote apresenta andamento e contadores; o diário registra resultados e permite retomar origens verificadas após interrupção. O cancelamento é cooperativo: não desfaz automaticamente itens já publicados. Em Entrada, a cópia operacional somente é removida quando o operador escolhe essa opção e a publicação e identidade da origem foram confirmadas. Origem externa, arquivo inválido, falha ou duplicata são preservados conforme o fluxo.
+\screen{importacao.png}{Importação em lote}{fig:importacao}
+\subsection{Estados de um trabalho}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=13mm and 20mm]
+\node[component,text width=30mm] (rev) {REVISAO};
+\node[component,right=of rev,text width=30mm] (at) {ATIVO};
+\node[component,below=of rev,text width=30mm] (ar) {ARQUIVADO};
+\node[component,right=of ar,text width=30mm] (li) {LIXEIRA\\pasta física};
+\draw[flow](rev) to[bend left=15] node[above,font=\scriptsize]{aprovar}(at);
+\draw[flow](at) to[bend left=15] node[below,font=\scriptsize]{revisar}(rev);
+\draw[flow](rev) to[bend right=12] node[left,font=\scriptsize]{arquivar}(ar);
+\draw[flow](at) -- (ar);
+\draw[flow](ar) to[bend left=15] node[left,font=\scriptsize]{restaurar}(rev);
+\draw[flow](ar) to[bend left=12] node[above,font=\scriptsize]{enviar}(li);
+\draw[flow](at)--(li);\draw[flow](rev)--(li);
+\draw[flow,dashed](li) to[bend left=15] node[below,font=\scriptsize]{restaurar}(ar);
+\end{tikzpicture}\caption{Estados do registro e Lixeira (transições simplificadas)}\figsource\end{figure}
+Apenas ATIVO é disponibilizado no catálogo STUDENT. REVISAO exige atenção administrativa; ARQUIVADO oculta o registro sem destruir o documento. A Lixeira não é um quarto valor de \code{status}: o registro é movido fisicamente, com informações de remoção. O retorno da Lixeira e do arquivo depende do estado anterior e da validade dos metadados. A linha tracejada representa retorno ao acervo, não necessariamente ao estado ARQUIVADO.
+
+Arquivar, restaurar, editar ou enviar à Lixeira requer autorização administrativa e conferência de revisão do metadado. Mudança de curso pode envolver movimentação de pasta com journal. O aplicativo não oferece esvaziar a Lixeira; exclusão física, se autorizada, é procedimento externo da instituição. Uma restauração com ID, hash ou destino conflitante é recusada e demanda análise.
+\subsection{Cursos, integridade e administração}
+Cursos podem ser cadastrados, renomeados com apelidos, inativados e removidos somente sem vínculos. Inativar retira o curso de novas importações, sem ocultar trabalhos já existentes. O cadastro de estudantes independe de cursos. A mudança de nome do curso no cadastro não equivale à mudança de curso de um documento. A integridade é uma operação de diagnóstico não destrutiva: procura arquivos ausentes, referências inválidas, duplicidade, divergência de hash, JSON inválido, derivado incoerente e operações interrompidas. Não corrigir um problema apagando o arquivo que o evidencia.

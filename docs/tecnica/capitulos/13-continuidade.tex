@@ -1,0 +1,46 @@
+\section{Licenciamento, continuidade e entrega técnica}
+\subsection{Dependências e direitos de distribuição}
+A distribuição do executável e a publicação do código são decisões distintas. A ausência de custo recorrente não significa ausência de obrigações de licença. A documentação de licenças da candidata identifica PyMuPDF/MuPDF sob AGPLv3 ou licença comercial, Qt/PySide6 sob opções que dependem dos módulos distribuídos, PyInstaller com exceção do bootloader e demais componentes nativos. A rota sem custo proposta é formalizar autorização dos titulares e a compatibilidade AGPL da obra combinada, com disponibilização do código-fonte correspondente, scripts e avisos exigidos. A decisão não foi tomada por este documento.
+\begin{tabularx}{\linewidth}{P{4.2cm}Y}
+\toprule Componente & Cuidados na entrega\\\midrule
+PyMuPDF / MuPDF & AGPLv3 ou termos comerciais; obter autorização e cumprir condições de distribuição da obra combinada.\\
+PySide6 / Qt & Conferir licença por módulo, avisos, código correspondente e direitos previstos quando LGPL aplicável.\\
+PyInstaller & A exceção do bootloader não licencia a aplicação nem as bibliotecas incorporadas.\\
+Python e bibliotecas & Preservar avisos de PSF, MIT, BSD e demais componentes efetivamente distribuídos; inventariar binários nativos.\\
+LibreOffice & Opcional, instalado separadamente pela TI; não incluído no ZIP.\\
+Template Fatec & MIT com atribuição de Fred Barbosa; não define a licença da aplicação.\\
+\bottomrule
+\end{tabularx}
+\source{Documentação de licenças \cite{licencas,template}}
+Não declarar a aplicação open source antes da definição autoral e institucional. O inventário e os avisos devem corresponder ao pacote efetivamente distribuído. Verificar também dependências nativas, runtime C, OpenSSL, libffi, codecs e plugins; o lock de desenvolvimento não equivale ao conteúdo distribuído. A análise institucional deve considerar direitos sobre o código e a publicação, e não apenas o texto de licença de um pacote.
+\subsection{Repositório e autonomia institucional}
+O repositório original está na conta pessoal do autor: \url{https://github.com/RHU4N/TCCFatecPython}. A proposta é mantê-lo como referência técnica e, após autorização de licença e higienização, permitir forks de futuros mantenedores. Não é necessário entregar senha da conta nem exigir que funcionários da biblioteca mantenham uma conta GitHub. A aplicação implantada não consulta o GitHub para funcionar.
+
+A auditoria consolidada registrou a árvore atual higienizada, mas quatro nomes e dois títulos reais de terceiros, identificadores de máquina e dados de autoria ainda permanecem no histórico. Portanto, o repositório original não está apto a se tornar público \cite{manutencao}. Remover arquivos da árvore atual não elimina histórico, branches, tags, PRs ou outras cópias. A higienização e eventual reescrita devem ser autorizadas e documentadas; se não for possível publicar o histórico com segurança, manter o original privado e oferecer uma cópia pública higienizada sob a mesma autoria. Não versionar relatórios detalhados com dados reais, documentos, contas, logs ou segredos.
+\subsection{Fluxo para futuros mantenedores}
+\begin{enumerate}
+\item Obter acesso autorizado ou realizar fork do repositório público, quando disponível e licenciado. Manter atribuição e avisos.
+\item Identificar o commit e hash do pacote instalado, ler README, CONTRIBUTING e esta documentação. Criar uma branch de correção a partir da base apropriada.
+\item Reproduzir defeitos em biblioteca sintética; escrever testes antes de corrigir. Usar comentários em português para decisões e invariantes, não para repetir cada linha.
+\item Validar contratos JSON, concorrência, segurança, sessão e rollback quando afetados. Manter interface responsiva e evitar dependências novas sem justificativa institucional.
+\item Executar suíte e CI; gerar candidata identificada; documentar limitações e obter revisão. A atualização do servidor não é automática após merge.
+\item Com a TI, homologar a nova versão, fazer backup e substituir App preservando Library. Registrar versão, hash e responsável.
+\end{enumerate}
+\subsection{Materiais de entrega e localização}
+\begin{tabularx}{\linewidth}{P{4cm}Y}
+\toprule Material & Finalidade e guarda\\\midrule
+Pacote App & ZIP homologado, manifesto e avisos; distribuição autorizada no compartilhamento.\\
+Código correspondente & Cópia institucional restrita, scripts, dependências e instruções; independente do GitHub.\\
+Library & Dados reais, protegidos por ACL; não colocar em repositório.\\
+Backup & Cópias verificadas e separadas; retenção definida pela instituição.\\
+Documentação & Fontes LaTeX, PDF, guias por público, README, CONTRIBUTING e checklist.\\
+Ficha de homologação & Commit, hashes, responsáveis, evidências e decisões de aceite.\\
+Chave de recuperação & Custódia segura separada do código, pacote e acervo.\\
+\bottomrule
+\end{tabularx}
+\subsection{Limitações e decisões de evolução}
+O modelo de arquivos oferece baixo custo e implantação simples, mas depende de ACLs, estabilidade da rede e limites de concorrência. Se a instituição exigir autenticação centralizada, proteção estrita contra acesso direto, logs à prova de adulteração ou alta escala, deve avaliar outra arquitetura com serviço intermediário e controle de acesso próprio. Não adicionar infraestrutura por antecipação sem demanda, análise de custo e autorização.
+
+Para evoluir a extração, ampliar amostra autorizada e independente, incluir DOCX acadêmico válido e formatos heterogêneos, preservar gabarito e medir erros e cobertura. OCR e múltiplos orientadores não fazem parte da versão atual. O foco de manutenção é corrigir falhas comprovadas e manter a autonomia da biblioteca, não transformar a solução em plataforma de escopo ilimitado.
+\subsection{Conclusão}
+A Biblioteca Fatec Cotia organiza consulta e administração de trabalhos acadêmicos com aplicativo desktop, persistência local ou SMB, extração conservadora e revisão humana. A separação de programa e dados, os controles de concorrência, a documentação de contratos e a distribuição portátil permitem manutenção por futuros estudantes. A entrega à Fatec foi informada pelo autor. A operação e a manutenção passam à equipe institucional e aos futuros mantenedores, com registro de aceites e decisões de licença e segurança. Esta documentação deve acompanhar a identidade da versão instalada e ser atualizada sempre que uma mudança alterar seu comportamento.

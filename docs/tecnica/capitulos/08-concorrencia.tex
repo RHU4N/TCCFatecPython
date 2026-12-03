@@ -1,0 +1,35 @@
+\section{Concorrência, consistência e recuperação de falhas}
+\subsection{Problema de consistência distribuída}
+Duas estações podem consultar e alterar arquivos em paralelo. Sem banco de dados ou serviço intermediário, o sistema deve coordenar alterações utilizando mecanismos do sistema de arquivos. A solução combina locks entre processos, locks em memória, substituição atômica, verificação de revisão, validação de hash e diários. A atomicidade referida aqui é de operações individuais no mesmo volume, não uma transação ACID distribuída sobre toda a biblioteca.
+\subsection{Locks de sistema de arquivos}
+\path{src/storage/shared_file.py} fornece \code{shared_file_lock}, \code{strict_exists}, retentativas de compartilhamento e \code{atomic_write_json}. O lock usa criação exclusiva (\code{O_EXCL}) e mantém o arquivo aberto. No Windows testado, isso impede renomear o lock ativo. Um heartbeat renova sua validade; recuperação de lock abandonado é conservadora após 600 segundos sem renovação, com verificação de identidade/dono. Há retentativas limitadas para compartilhamento e contenção; falha deve ser comunicada, não ignorada para prosseguir sem proteção.
+
+\code{strict_exists} diferencia ausência real de erros de rede/permissão; nunca substituir essa função por tratamento genérico que devolve falso para qualquer exceção em fluxos críticos.
+\subsection{Escrita atômica de JSON e publicação do acervo}
+O arquivo temporário é criado no mesmo diretório de destino; a escrita é concluída e sincronizada antes da substituição atômica. A retentativa trata violações transitórias de compartilhamento no Windows. O lock da transação de catálogo coordena a publicação e a verificação de duplicidade. O fluxo de importação prepara os bytes e metadados em área controlada antes de publicar, verificando hash e origem. O exemplo conceitual abaixo não é código para substituir os serviços reais.
+\begin{lstlisting}[language=Python]
+# Pseudocodigo: preservar a transacao e os controles existentes.
+with catalog_transaction():
+    revalidar_origem_e_duplicidade()
+    verificar_hash_da_copia_preparada()
+    publicar_pasta_no_mesmo_volume()
+# O cache e o diario devem refletir o resultado confirmado.
+\end{lstlisting}
+A revisão de metadados usa uma assinatura/revisão do JSON carregado para detectar edição concorrente. Se outra estação gravou antes, a segunda edição é recusada com orientação para atualizar o catálogo. Não é correto salvar a última edição sem verificar a versão anterior.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x/\name in {0/Estação A,4/Armazenamento,8/Estação B}{\node[component,text width=32mm] at (\x,0) {\name};\draw[dashed,secondarycolor] (\x,-.5)--(\x,-5.8);}
+\draw[flow](0,-.85)--node[above,font=\scriptsize]{carregar revisão R1}(4,-.85);
+\draw[flow](8,-1.35)--node[above,font=\scriptsize]{carregar revisão R1}(4,-1.35);
+\draw[flow](0,-2.1)--node[above,font=\scriptsize]{lock; conferir R1; gravar R2}(4,-2.1);
+\draw[flow](4,-2.65)--node[above,font=\scriptsize]{sucesso}(0,-2.65);
+\draw[flow](8,-3.45)--node[above,font=\scriptsize]{lock; tentar gravar com R1}(4,-3.45);
+\draw[flow](4,-4.05)--node[above,font=\scriptsize]{conflito: R2 já existe}(8,-4.05);
+\draw[flow](8,-4.85)--node[above,font=\scriptsize]{atualizar e revisar alterações}(4,-4.85);
+\end{tikzpicture}\caption{Sequência de edição concorrente com detecção de conflito}\figsource\end{figure}
+\subsection{Diário e operações interrompidas}
+A Lixeira, a restauração e a mudança de curso utilizam movimentação no mesmo volume e registro de intenção em \path{Dados/operacoes/}. O journal permite distinguir uma operação concluída, não iniciada ou parcialmente concluída. Em falha comum, a mudança de curso tenta desfazer a movimentação; em encerramento abrupto, o diário mantém evidência para recuperação. Casos ambíguos são apresentados ao administrador. Nunca apagar diários para liberar a interface: isso pode perder o vínculo necessário à recuperação.
+
+\textbf{Regra de rollback:} a versão 1.0.1 não reconhece o diário de mudança de curso da 1.0.2. Resolver operações interrompidas na versão mais nova e realizar backup verificado antes de voltar. Quando não for possível resolver, restaurar o backup anterior à atualização, em destino isolado, em vez de forçar o uso da biblioteca inconsistente.
+\subsection{Responsividade e encerramento}
+As operações lentas de disco/rede são encaminhadas a workers e \code{QThreadPool}. O processo de documento trata renderizações e extração. O uso de sinais deve respeitar a vida útil dos widgets; um callback não deve atualizar uma janela destruída. Na saída, o aplicativo aguarda workers, encerra o runtime e desmonta o Qt explicitamente. Uma chamada SMB presa pode adiar a finalização. A solução evita que o destrutor do PySide acesse objetos já liberados; não usar encerramento forçado como fluxo normal.

@@ -1,0 +1,65 @@
+\section{Extração de metadados e revisão humana}
+\subsection{Estratégia do parser}
+O parser identifica informações expressas no documento, sem inteligência artificial generativa, OCR ou requisições externas. O objetivo não é preencher todos os campos a qualquer custo: é maximizar a cobertura de dados identificáveis sem inventar informações ou publicar automaticamente trabalhos com evidência insuficiente.
+
+\code{MetadataExtractionService} trabalha com blocos de páginas. Para PDF, inicia com quatro páginas, amplia em blocos de quatro, até dezesseis páginas, e aplica orçamento de leitura de quatro segundos. A capa, folha de rosto, aprovação, resumo e palavras-chave são especialmente relevantes; o documento completo não é lido indiscriminadamente. As heurísticas de classificação, estrutura, layout, campos e texto ficam em \path{src/services/metadata/}. A extração pode terminar sem encontrar informação presente fora desse recorte; essa é uma limitação deliberada, não um dado inexistente comprovado.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 7mm]
+\node[component,text width=75mm] (a) {PDF / DOCX: texto e blocos estruturais};
+\node[component,below=of a,text width=75mm] (b) {Normalização e identificação de seções acadêmicas};
+\node[component,below=of b,text width=75mm] (c) {Candidatos por campo: valor, regra, evidência e confiança};
+\node[component,below=of c,text width=75mm] (d) {Classificação, conflitos, obrigatórios e decisão manual prévia};
+\node[decision,below=of d] (e) {Seguro aprovar?};
+\node[component,below left=of e,text width=50mm] (f) {ATIVO\\Consulta liberada};
+\node[component,below right=of e,text width=50mm] (g) {REVISAO\\Motivos por campo};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](d)--(e);\draw[flow](e)--node[left,font=\scriptsize]{sim}(f);\draw[flow](e)--node[right,font=\scriptsize]{não}(g);
+\end{tikzpicture}\caption{Fluxo lógico de extração e decisão conservadora}\figsource\end{figure}
+\subsection{Regras por campo}
+\begin{longtable}{P{3.1cm}P{6cm}P{5.6cm}}
+\toprule Campo & Evidência procurada & Tratamento conservador\\\midrule\endhead
+Título & Capa, folha de rosto, rótulos e blocos de texto. & Título cortado ou ambíguo não é aprovado automaticamente.\\
+Autores & Estruturas acadêmicas e posições de identificação. & Preservar lista, sobrenomes e grafia; não confundir instituição com pessoa.\\
+Curso & Rótulo ou texto acadêmico e cadastro de cursos. & O curso selecionado pelo operador prevalece; discrepância fica visível.\\
+Orientador & Rótulos e prefixos acadêmicos (Prof., Prof.ª). & Múltiplos candidatos ou orientadores ambíguos exigem conferência.\\
+Ano & Capa e demais evidências de data; regra de plausibilidade. & Ano ausente ou conflitante exige revisão.\\
+Resumo & Limites de seção acadêmica; não misturar introdução. & Não inventar resumo quando não localizado.\\
+Palavras-chave & Lista na seção de resumo; rótulos e separadores. & Preservar termos compostos, não misturar idiomas, conferir lista duvidosa.\\
+Tipo documental & Indícios de estrutura acadêmica. & Documentos não acadêmicos ou inconclusivos vão à revisão.\\
+\bottomrule
+\end{longtable}
+\source{Serviço de extração e relatório de ajustes finais \cite{parser,ajustes}}
+O código usa limiares de confiança e regras de classificação, não probabilidades calibradas estatisticamente. PDF recomposto pelo MuPDF segue para revisão, pois páginas podem estar ausentes ou danificadas. O ano válido segue a regra única de plausibilidade do modelo: entre 1950 e o ano seguinte, com as validações aplicáveis. Os campos essenciais à aprovação são título, autores, curso e ano. Ausência de campo opcional, quando realmente não existe no documento, não implica erro.
+\subsection{Palavras-chave: extração e pesquisa}
+A lista é extraída da seção identificada por rótulos como Palavras-chave, Keywords ou Termos-chave. A interpretação de separadores considera a estrutura da lista: ponto, vírgula, ponto e vírgula, quebras de linha e barra vertical; barra com espaços só é tratada como separador nas condições conservadoras implementadas. Separadores misturados ou lista incompleta levam a uma sugestão para revisão. Não dividir expressões por espaços ou hífens de forma indiscriminada.
+\begin{lstlisting}
+Palavras-chave: Banco de Dados; Inteligencia Artificial;
+Interface Humano-Computador.
+
+# Resultado ilustrativo, sem traduzir nem separar expressoes:
+["Banco de Dados", "Inteligencia Artificial",
+ "Interface Humano-Computador"]
+\end{lstlisting}
+A lista em português tem prioridade. A seção inglesa serve de alternativa se não houver lista em português; não são combinadas. A normalização de caixa, acento e espaços utilizada no filtro não modifica o valor persistido. A grafia original é preservada. A extração não deve adicionar termos inferidos do resumo nem traduzir palavras-chave.
+\subsection{Central de Revisão e Aprovação}
+A revisão foi concebida como fila de trabalho contínua, inclusive durante importação. A listagem identifica Situação, Conferir (campos) e Motivo. Ao selecionar um registro, o formulário evidencia somente os campos que demandam atenção, mostrando a mensagem e a página quando conhecida. A regra de apresentação é centralizada em \code{field_notes}, em \path{src/ui/admin_common.py}; uma nova regra do parser deve ter mensagem inteligível.
+\begin{tabularx}{\linewidth}{P{3cm}Y}
+\toprule Tipo de alerta & Exemplo de orientação ao operador\\\midrule
+Ausente & Ano não localizado; confira a capa ou folha de aprovação.\\
+Ambíguo & Mais de um orientador possível; confira a folha de rosto.\\
+Conflitante & Anos diferentes no documento ou curso divergente.\\
+Baixa confiança & Palavras-chave possivelmente incompletas; confira após o resumo.\\
+Documento & Estrutura não acadêmica, PDF recomposto ou incompleto.\\
+\bottomrule
+\end{tabularx}
+O administrador pode abrir o documento sem perder edições, corrigir e aprovar, salvar para depois, reprocessar com prévia, arquivar ou encaminhar à Lixeira. Aprovar campo opcional destacado e vazio exige confirmação quando aplicável; os campos essenciais continuam obrigatórios. A reextração não sobrescreve \code{campos_editados_manual}, inclusive ausências opcionais já aceitas. Alertas corrigidos não devem reaparecer sem justificativa. Trabalho revisado não é aprovado por preenchimento artificial.
+\screen{revisao-lista.png}{Fila de revisão com campos e motivos}{fig:revisao-lista}
+\screen{revisao-detalhe.png}{Detalhe da revisão e conferência por campo}{fig:revisao-detalhe}
+\subsection{Como evoluir o parser com segurança}
+\begin{enumerate}
+\item Preserve uma amostra de referência autorizada, fora do Git; mantenha gabarito por campo e termos completos de palavras-chave.
+\item Reproduza a falha com documento sintético, identificando estrutura e regra, sem inserir nomes ou títulos reais no teste.
+\item Faça a menor alteração possível, mantendo a política conservadora e a preservação de decisões humanas.
+\item Compare antes e depois: precisão, cobertura, campos ausentes/ambíguos, termos indevidos, aprovados incorretos, tempo e regressões.
+\item Execute testes do parser, revisão e importação. Não use somente a taxa de aprovação automática como medida de qualidade.
+\end{enumerate}
+Os resultados medidos para a candidata constam da seção de validação. A ausência de OCR, de DOCX acadêmico legível na amostra real e a reutilização da amostra limitam qualquer inferência de generalização.

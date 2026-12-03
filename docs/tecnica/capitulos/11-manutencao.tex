@@ -1,0 +1,75 @@
+\section{Desenvolvimento, build e manutenção}
+\subsection{Preparar ambiente isolado}
+A máquina de manutenção é distinta dos computadores de consulta. Utilize Windows x64, Git, PowerShell e CPython conforme \path{.python-version}. O lock fixa as wheels por hash. O ambiente de testes deve usar biblioteca descartável; jamais apontar para o compartilhamento institucional real.
+\begin{lstlisting}
+git clone https://github.com/RHU4N/TCCFatecPython.git
+cd TCCFatecPython
+python -m venv .venv-build
+.\.venv-build\Scripts\python.exe -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+$env:TCC_LIBRARY_ROOT = "$env:TEMP\biblioteca-dev"
+.\.venv-build\Scripts\python.exe -m src.main
+\end{lstlisting}
+O clone exige acesso ao repositório enquanto privado. Use um fork quando a publicação e a licença permitirem. O nome \code{biblioteca-dev} é ilustrativo; confirme que não contém acervo de produção. As variáveis de ambiente do PowerShell valem para a sessão atual. Antes de testar a interface nativa, remova a variável \code{QT_QPA_PLATFORM} se tiver definido offscreen.
+\begin{lstlisting}
+$env:QT_QPA_PLATFORM = "offscreen"
+.\.venv-build\Scripts\python.exe -m compileall -q src scripts tests
+.\.venv-build\Scripts\python.exe -m pip check
+.\.venv-build\Scripts\python.exe -m pytest -q tests
+Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+\end{lstlisting}
+\source{Guia de contribuição \cite{contrib}}
+\subsection{Pipeline e identidade de distribuição}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 4mm]
+\node[component,text width=30mm] (a) {Commit limpo};
+\node[component,right=of a,text width=30mm] (b) {Lock + testes};
+\node[component,right=of b,text width=30mm] (c) {PyInstaller};
+\node[component,right=of c,text width=30mm] (d) {Manifesto + smoke};
+\node[component,below=of d,text width=30mm] (e) {Aceite e backup};
+\node[component,left=of e,text width=30mm] (f) {Troca de App};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](d)--(e);\draw[flow](e)--(f);
+\end{tikzpicture}\caption{Integração contínua, build e entrega autorizada (não há deploy automático)}\figsource\end{figure}
+\begin{lstlisting}
+.\scripts\build_fatec.ps1 -PythonExe .\.venv-build\Scripts\python.exe
+.\scripts\verify_candidate.ps1 -Candidate "dist\etapa18\<build-id>" -Repeats 6
+\end{lstlisting}
+Substitua \code{<build-id>} pelo identificador gerado. Para reprodução offline, guarde as wheels autorizadas com hashes e utilize o parâmetro \code{-Wheelhouse} do build. O empacotador instala dependências bloqueadas, verifica o ambiente e executa testes antes de empacotar. A poda de ONNX, teclado virtual e Qt PDF é deliberada, pois esses recursos não são utilizados. Não remover DLLs apenas pelo nome; preserve o inventário e execute os testes de pacote.
+
+A pasta candidata contém o ZIP, código correspondente, \code{build.json}, \code{MANIFEST.sha256}, \code{PACOTE.sha256}, \code{wheels.json}, \code{sbom.cdx.json}, \code{inventario-arquivos.json}, \code{selecao.json} e evidências conforme o build. O manifesto verifica a distribuição; o hash do ZIP identifica o pacote específico. Builds independentes podem diferir em metadados, mesmo com as mesmas entradas. Não chamar binários diferentes de uma única candidata. Consulte Ajuda > Sobre e Diagnóstico para identificar o build instalado.
+\begin{lstlisting}
+Get-FileHash -Algorithm SHA256 .\BibliotecaTcc.zip
+# Compare com o hash registrado, usando o nome real do ZIP.
+\end{lstlisting}
+\source{Guia de build \cite{build}}
+\subsection{Backup, verificação e restauração}
+O backup deve incluir Library e a configuração central \path{App/Data/settings.json}; o pacote App validado e o código correspondente devem ser guardados separadamente. Feche o aplicativo em todas as estações e conclua operações interrompidas antes de uma cópia consistente. Evite copiar um acervo enquanto lotes ou alterações estão ativos. Utilize o utilitário \path{scripts/backup_library.py}, disponível também como modo de manutenção no EXE. Os comandos de ajuda podem ser usados para consultar os argumentos da versão efetivamente entregue:
+\begin{lstlisting}
+.\BibliotecaTcc.exe --maintenance --help
+.\BibliotecaTcc.exe --maintenance backup --help
+.\BibliotecaTcc.exe --maintenance verify --help
+.\BibliotecaTcc.exe --maintenance restore --help
+\end{lstlisting}
+O modo de manutenção oferece backup, verify e restore, usa manifesto de SHA-256 e recusa restauração de backup adulterado. O destino de restauração deve ser novo e isolado; conferir hashes, contas, catálogo, visualizador, Lixeira e integridade antes de apontar a configuração central para o destino. Não confundir a cópia dos dados com a guarda do ZIP do executável. Proteja backups de contas e logs com ACL e política de retenção. Registre a custódia da chave administrativa separadamente.
+\subsection{Atualização e rollback}
+\begin{enumerate}
+\item Planejar janela de manutenção; fechar todos os processos nas estações.
+\item Conferir integridade e resolver operações interrompidas; fazer backup verificado e preservar App anterior com seu hash.
+\item Conferir o novo ZIP, autorização e compatibilidade. Substituir o pacote completo, preservando configuração central e Library.
+\item Abrir em estação autorizada, conferir versão, diagnóstico, login, consulta, histórico e integridade. Só então liberar os demais computadores.
+\item Se houver falha, não misturar DLLs de builds diferentes. Resolver journals na versão nova antes de retornar à 1.0.1. Se não for possível, restaurar backup anterior em destino isolado e testar. Registrar a decisão e os dados preservados.
+\end{enumerate}
+\subsection{Diagnóstico e incidentes}
+\begin{longtable}{P{4cm}P{10.8cm}}
+\toprule Sintoma & Primeiro procedimento seguro\\\midrule\endhead
+EXE não abre & Conferir pacote completo, caminho UNC, permissão de execução e bloqueio institucional; coletar diagnóstico. Não desabilitar antivírus.\\
+Acervo indisponível & Conferir rede, caminho e ACL da identidade Windows. Não apagar settings ou inicializar outro ADMIN.\\
+Login administrativo não abre & Conferir arquivo administrativo e marcador, permissões e backup. Nunca editar role no JSON de estudantes.\\
+Documento duplicado & Conferir hash e localizar registro existente, inclusive Lixeira; não renomear o arquivo para burlar controle.\\
+Conflito de edição & Atualizar catálogo, revisar alterações do outro operador e salvar novamente.\\
+Lote interrompido & Conferir origem e diário; retomar/encerrar pelo painel administrativo.\\
+Operação interrompida & Abrir diagnóstico e recuperar pelo fluxo existente. Não apagar diário.\\
+DOCX sem imagens & Conferir conversor na estação de importação; reprocessar para gerar derivado. Não substituir o original.\\
+Log sem evento & Conferir permissões de pasta diária, rede e diagnóstico; testar com identidade real. Não inventar eventos.\\
+Senha esquecida & Usar recuperação offline autorizada; manter chave ADMIN fora da pasta compartilhada.\\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,34 @@
+\section{Visualizador, DOCX e processamento de documentos}
+\subsection{Consulta protegida}
+O visualizador exibe páginas rasterizadas de PDF, com navegação, zoom, miniaturas e cache. Utiliza marca-d'água associada à sessão e restringe operações de cópia e atalhos na interface. O mecanismo de proteção contra captura usa funcionalidades suportadas pelo Windows; não impede fotografia externa, todos os programas de captura ou a leitura do arquivo pelo Explorer quando a identidade Windows possui acesso ao original.
+
+O processo auxiliar isola operações de leitura e rasterização do processo principal. O objeto remoto gerencia a abertura e o token do documento; a geração do processo permite detectar descritores inválidos quando ocorre reinício. O runtime limita reinícios (três em janela de 60 segundos, conforme código). A separação reduz o impacto de documento malformado, mas não constitui sandbox de segurança do sistema operacional.
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[node distance=8mm and 9mm]
+\node[component,text width=47mm] (a) {UI Qt\\Viewer / workers};
+\node[component,right=of a,text width=47mm] (b) {Processo auxiliar\\document\_runtime};
+\node[component,below=of b,text width=47mm] (c) {MuPDF / handlers\\páginas e texto};
+\node[component,below=of a,text width=47mm] (d) {Arquivo autorizado\\original ou derivado};
+\draw[flow](a) to[bend left=12] node[above,font=\scriptsize]{abrir/renderizar}(b);\draw[flow](b) to[bend left=12] node[below,font=\scriptsize]{imagem/erro}(a);\draw[flow](b)--(c);\draw[flow](c)--(d);
+\end{tikzpicture}\end{adjustbox}\caption{Interação entre a interface e o processo auxiliar de documentos}\figsource\end{figure}
+\screen{visualizador.png}{Visualizador PDF com marca-d'água sintética}{fig:viewer}
+\subsection{Visualização DOCX}
+O DOCX continua sendo o original. A candidata gera opcionalmente um PDF derivado na importação, após publicação do registro, se a estação administrativa dispuser de LibreOffice. O aplicativo não distribui nem exige LibreOffice nos computadores dos estudantes. A conversão é realizada uma vez por original válido, e o derivado pode ser gerado novamente pelo reprocessamento quando necessário.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[component,text width=80mm] (a) at (0,0) {DOCX original preservado + SHA-256};
+\node[component,text width=49mm] (b) at (-4,-1.5) {Parser DOCX\\metadados do original};
+\node[decision] (c) at (3,-1.5) {LibreOffice?};
+\node[component,text width=49mm] (e) at (-4,-3) {Catálogo e revisão};
+\node[component,text width=49mm] (d) at (3,-3) {Converter cópia sanitizada e validar PDF};
+\node[component,text width=49mm] (f) at (3,-4.5) {Derivado + registro de hashes};
+\node[component,text width=49mm] (g) at (-4,-6) {Leitor interno DOCX\\texto e tabelas};
+\node[component,text width=49mm] (h) at (3,-6) {Visualizador PDF existente};
+\draw[flow](a)--(b);\draw[flow](a)--(c);\draw[flow](b)--(e);\draw[flow](c)--node[right,font=\scriptsize]{sim}(d);\draw[flow](d)--(f);\draw[flow](f)--(h);\draw[flow](c.west)--++(-.8,0)|-node[pos=.85,above,font=\scriptsize]{não}(g.east);\draw[flow](d.west)--++(-.7,0)|-node[pos=.8,below,font=\scriptsize]{falha}(g.east);
+\end{tikzpicture}\caption{Derivação opcional de PDF para consulta de DOCX}\figsource\end{figure}
+O serviço \path{src/services/docx_preview.py} prepara uma cópia com remoção de destinos externos e campos ativos, utiliza perfil restritivo, limita o tempo a 180 segundos e encerra a árvore de processos quando necessário. Essas medidas reduzem riscos; não substituem proteção do endpoint, isolamento e atualização do conversor. A validação de um documento hostil no relatório não prova segurança para todo DOCX malicioso.
+
+\code{.visualizacao.pdf} e \code{.visualizacao.json} ficam na mesma pasta do registro. O vínculo é conferido pelos hashes do original e do derivado; se não corresponderem, o PDF é ignorado. O derivado acompanha backup, restauração, Lixeira e mudança de curso e não cria segundo registro no catálogo. A integridade sinaliza derivado adulterado ou incompleto. A versão 1.0.1 pode ignorar o derivado e usar a apresentação simplificada.
+
+Se o conversor não estiver disponível, houver falha ou exceder o limite, a importação termina com aviso e o leitor interno permanece disponível. A apresentação interna preserva texto e tabelas, mas não imagens e paginação original. Mesmo com conversor, fontes não instaladas podem modificar o layout. Nunca substituir o DOCX original pelo derivado.
+\screen{docx-preview.png}{Consulta de PDF derivado de DOCX}{fig:docx}

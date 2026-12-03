@@ -1,0 +1,68 @@
+\section{Arquitetura e organização do código}
+\subsection{Arquitetura de implantação}
+Trata-se de um aplicativo desktop distribuído como pasta portátil. O servidor SMB hospeda os arquivos do programa e os dados; não hospeda uma API nem executa o aplicativo para os clientes. Cada estação executa seu próprio processo Windows quando abre o atalho UNC. Os processos compartilham os arquivos e mantêm suas sessões e caches em memória de forma independente.
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[node distance=12mm and 9mm]
+\node[component,text width=54mm] (app) {\textbf{App}\\EXE, \_internal, Data/settings.json};
+\node[component,right=of app,text width=54mm] (lib) {\textbf{Library}\\TCCs, Contas, Dados, Logs, Entrada, Lixeira};
+\begin{scope}[on background layer]\node[draw=secondarycolor,rounded corners,fit=(app)(lib),inner sep=6mm,label=above:{\small Servidor de arquivos SMB}]{};\end{scope}
+\node[component,below=24mm of app,xshift=-11mm] (p1) {PC-BIB-01\\processo local};
+\node[component,right=8mm of p1] (p2) {PC-BIB-02\\processo local};
+\node[component,right=8mm of p2] (p3) {PC-BIB-03\\processo local};
+\coordinate (bus) at ($(app.south)!0.5!(lib.south)+(0,-12mm)$);
+\draw[thick,secondarycolor] (app.south) |- (bus) -| (lib.south);
+\draw[flow] (p1.north) -- ++(0,7mm) -| (bus);\draw[flow] (p2.north) -- ++(0,7mm) -| (bus);\draw[flow] (p3.north) -- ++(0,7mm) -| (bus);
+\node[font=\footnotesize,fill=white] at (bus) {SMB};
+\end{tikzpicture}\end{adjustbox}\caption{Diagrama de implantação: programa compartilhado, execução por estação}\figsource\end{figure}
+\textbf{Por que separar App e Library?} A troca da versão do programa não precisa alterar o acervo. A TI pode bloquear escrita em App, enquanto autoriza operações específicas na Library. Um erro na configuração ou na rede pode impedir a abertura; o aplicativo não deve criar uma biblioteca alternativa sem informar.
+\subsection{Tecnologias efetivamente utilizadas}
+\begin{tabularx}{\linewidth}{P{3.5cm}P{2.5cm}Y}
+\toprule Tecnologia & Referência & Responsabilidade\\\midrule
+CPython & 3.13.17 x64 & Runtime e lógica.\\
+PySide6 / Qt & 6.12.0 & Interface desktop, sinais, threads e widgets.\\
+PyMuPDF / MuPDF & 2.2 / 1.28.6 & Extração estrutural e rasterização de PDF.\\
+python-docx / lxml & 1.2.0 / 6.2.0 & Leitura das estruturas DOCX e XML.\\
+LibreOffice & 26.8.3 ensaiada & Conversão opcional DOCX para PDF na estação de importação.\\
+PyInstaller & 6.22.3 & Empacotamento onedir para Windows.\\
+pytest & 9.2.0 & Testes de regressão automatizados.\\
+JSON/JSONL, SMB & -- & Persistência em arquivos e acesso compartilhado.\\
+GitHub Actions & -- & CI de compilação, testes e verificação de build.\\
+\bottomrule
+\end{tabularx}
+\source{Lock de dependências e relatórios de build \cite{lock,build,ajustes}}
+\subsection{Componentes e responsabilidades}
+A organização por responsabilidades separa apresentação, domínio, serviços e persistência. Não se trata de um MVC estrito nem de microsserviços; os módulos são carregados no mesmo aplicativo, com um processo auxiliar para documentos.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[component,text width=100mm] (entry) at (0,0) {\code{src/main.py} -- composição, inicialização e sessão};
+\node[component,text width=100mm] (ui) at (0,-1.5) {\textbf{UI Qt} -- LoginDialog, MainWindow, AdminConsole, Viewer};
+\node[component,text width=40mm] (auth) at (-4.65,-3.1) {Contas, autenticação, recuperação};
+\node[component,text width=40mm] (logs) at (0,-3.1) {LogService e diagnóstico};
+\node[component,text width=40mm] (tcc) at (4.65,-3.1) {TccService, importação, parser, busca};
+\node[component,text width=100mm] (store) at (0,-5.1) {UserRepository / LocalFolderStorage / locks / caminhos};
+\node[component,text width=100mm] (data) at (0,-6.5) {Sistema de arquivos local ou SMB};
+\draw[flow](entry)--(ui);\draw[flow](ui.south west)--(auth.north);\draw[flow](ui)--(logs);\draw[flow](ui.south east)--(tcc.north);\draw[flow](auth.south)--(store.north west);\draw[flow](tcc.south)--(store.north east);\draw[flow](logs)--(store);\draw[flow](store)--(data);
+\end{tikzpicture}\caption{Diagrama lógico de componentes (dependências principais)}\figsource\end{figure}
+\subsection{Mapa para manutenção}
+\begin{longtable}{P{5.3cm}P{9.5cm}}
+\toprule Módulo ou grupo & Onde atuar e o que preservar\\\midrule\endhead
+\path{src/main.py}, \path{src/version.py} & Composição, bootstrap, identificação do build e encerramento ordenado; inicializar processos auxiliares antes de Qt.\\
+\path{src/models/tcc.py}, \path{src/models/user.py} & Contratos persistidos; não remover campos e manter valores padrão.\\
+\path{src/ui/main_window.py}, \path{src/ui/widgets/tcc_card.py} & Catálogo, filtros, sessão e cartões.\\
+\path{src/ui/admin_console.py}, \path{src/ui/admin_catalog.py}, \path{src/ui/admin_common.py} & Administração, revisão, evidências e ações sobre registros.\\
+\path{src/ui/admin_users.py}, \path{src/ui/admin_courses.py}, \path{src/ui/admin_trash.py}, \path{src/ui/admin_logs.py}, \path{src/ui/admin_settings.py} & Telas administrativas por responsabilidade.\\
+\path{src/ui/import_dialog.py}, \path{src/ui/workers.py} & Lotes e execução assíncrona; não bloquear o loop de eventos.\\
+\path{src/services/tcc_service.py}, \path{src/services/search_service.py}, \path{src/services/course_catalog.py} & Regras do acervo, filtros, cursos, cache e rótulos.\\
+\path{src/services/batch_import_service.py}, \path{src/services/import_journal.py}, \path{src/services/entry_sync_service.py} & Importação unificada e recuperação de lotes.\\
+\path{src/services/metadata_extraction_service.py}, \path{src/services/metadata/} & Candidatos de metadados, regras, estrutura e confiança.\\
+\path{src/services/document_runtime.py}, \path{src/services/document_handlers.py}, \path{src/services/docx_preview.py} & Processo auxiliar, leitura e conversão opcional.\\
+\path{src/ui/viewer_view.py}, \path{src/ui/capture_protection.py}, \path{src/ui/combo.py} & Leitura, proteção de captura suportada e seleção pesquisável.\\
+\path{src/services/authentication.py}, \path{src/services/user_repository.py}, \path{src/services/login_throttle.py} & Credenciais, armazenamento e limitação de tentativas.\\
+\path{src/services/admin_recovery.py}, \path{src/services/password_recovery.py}, \path{src/services/identity.py} & Recuperação offline e normalização.\\
+\path{src/services/settings_service.py}, \path{src/services/library_paths.py} & Endereço da biblioteca, preferências e caminhos gerenciados.\\
+\path{src/services/log_service.py}, \path{src/services/diagnostics.py}, \path{src/services/spreadsheet.py} & Histórico, diagnóstico local e segurança de exportações.\\
+\path{src/storage/local_storage.py}, \path{src/storage/shared_file.py}, \path{src/storage/path_safety.py} & Publicação, locks, revisão, journal e segurança de caminho.\\
+\path{scripts/}, \path{tests/} & Empacotamento, backup, avaliação, migração e regressões.\\
+\bottomrule
+\end{longtable}
+\source{Handoff, árvore do repositório e guia de contribuição \cite{handoff,contrib}}

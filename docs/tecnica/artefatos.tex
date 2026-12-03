@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+% Adaptado de RHU4N/template-Fatec (MIT); ver LICENSE-template.txt.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,amsmath,amssymb,float,caption,subcaption,xcolor,colortbl,fancyhdr,geometry,titlesec,booktabs,array,enumitem,tikz,longtable,tabularx,listings}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{adjustbox,xurl,eso-pic}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+\definecolor{headercolor}{HTML}{b11116}
+\definecolor{secondarycolor}{HTML}{3a5461}
+\definecolor{lightgray}{HTML}{F2F5F6}
+\geometry{a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=1.2cm,headsep=0.5cm}
+\newcommand{\institutionheader}{\AtPageUpperLeft{\raisebox{-1.2cm}[0pt][0pt]{\begin{tikzpicture}[inner sep=0pt,outer sep=0pt]
+\path[use as bounding box] (0,0) rectangle (\paperwidth,1.2cm);
+\fill[headercolor] (0,0) rectangle (\paperwidth,1.2cm);
+\node[anchor=west] at (1cm,.6cm){\includegraphics[height=.8cm]{imgs/base/fatec-cotia.png}};
+\node[anchor=east] at (\dimexpr\paperwidth-1cm\relax,.6cm){\includegraphics[height=.85cm]{imgs/base/cps-logo.png}};
+\node[anchor=east] at (\dimexpr\paperwidth-2.8cm\relax,.6cm){\includegraphics[height=.85cm]{imgs/base/governo-sp-secretaria-logo.png}};
+\end{tikzpicture}}}}
+\AddToShipoutPictureBG{\institutionheader}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{.5pt}
+\fancyhead[L]{}
+\fancyfoot[L]{\footnotesize\textcolor{secondarycolor}{Faculdade de Tecnologia do Estado de São Paulo\\ https://fateccotia.cps.sp.gov.br}}
+\fancyfoot[R]{\thepage}
+\titleformat{\section}{\normalfont\large\bfseries\color{secondarycolor}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{secondarycolor}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlist{nosep,leftmargin=*}\renewcommand{\arraystretch}{1.2}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\source}[1]{\par\smallskip{\footnotesize\textcolor{secondarycolor}{Fonte: #1.}}\par}
+\newcommand{\figsource}{\par{\footnotesize Fonte: elaboração própria com base na implementação consultada.}}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{lightgray}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{Atenção.} #1}}\par\smallskip}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,rulecolor=\color{secondarycolor!45},backgroundcolor=\color{lightgray},showstringspaces=false,keepspaces=true,tabsize=2,aboveskip=6pt,belowskip=6pt}
+\tikzset{component/.style={draw=secondarycolor,rounded corners=2pt,fill=secondarycolor!8,align=center,font=\small,minimum height=9mm,text width=34mm}, flow/.style={-{Stealth[length=2mm]},thick,draw=secondarycolor}, decision/.style={diamond,aspect=2,draw=secondarycolor,fill=secondarycolor!8,align=center,font=\small,inner sep=1pt}}
+\newcommand{\screen}[3]{\IfFileExists{imgs/telas/#1}{\begin{figure}[H]\centering\includegraphics[width=.92\linewidth,height=.47\textheight,keepaspectratio]{imgs/telas/#1}\caption{#2}\label{#3}\source{Captura sintética da aplicação, fornecida durante a homologação}\end{figure}}{}}
+\hypersetup{pdftitle={Biblioteca Fatec Cotia - Documentacao Tecnica},pdfauthor={Rhuan Santana da Silva},pdfsubject={Projeto de estagio supervisionado - referencia de manutencao}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}\centering
+\vspace*{3.1cm}
+{\normalsize FACULDADE DE TECNOLOGIA DO ESTADO DE SÃO PAULO\par}
+\vspace{.35cm}{\normalsize FATEC COTIA\par}
+\vspace{.6cm}{\normalsize DESENVOLVIMENTO DE SOFTWARE MULTIPLATAFORMA\par}
+\vspace{3.4cm}
+{\Large\bfseries\color{secondarycolor} DOCUMENTAÇÃO TÉCNICA\par}
+\vspace{.5cm}{\Large Biblioteca de Trabalhos Acadêmicos\par}
+\vspace{.3cm}{\normalsize Sistema de consulta e gestão do acervo de TCCs\par}
+\vspace{2.2cm}{\normalsize Rhuan Santana da Silva\par}
+\vspace{.65cm}{\small Projeto de estágio supervisionado obrigatório\par}
+\vfill
+{\small Revisão documental 1.0 -- referência de manutenção da versão 1.0.2\par}
+\vspace{.4cm}{\small COTIA -- SP\\2026}
+\end{titlepage}
+\setcounter{page}{2}
+\section*{Identificação e controle do documento}
+\addcontentsline{toc}{section}{Identificação e controle do documento}
+\begin{tabularx}{\linewidth}{P{4cm}Y}
+\toprule
+\textbf{Item}&\textbf{Identificação}\\\midrule
+Projeto & Biblioteca de Trabalhos Acadêmicos -- Fatec Cotia\\
+Autor & Rhuan Santana da Silva\\
+Curso & Desenvolvimento de Software Multiplataforma\\
+Finalidade & Referência de arquitetura, instalação, segurança, manutenção e evolução do software\\
+Revisão & 1.0 -- 02/12/2026; documentação de continuidade\\
+Código consultado & \code{1ac84bf} (main); PR \#7 incorporado\\
+Candidata verificada & 1.0.2, commit \code{da9d8fd}, conforme relatório de continuidade\\
+Repositório & \url{https://github.com/RHU4N/TCCFatecPython}\\
+Situação & Entrega à Fatec informada pelo autor em 02/12/2026; aceite e build instalado não comprovados nesta revisão\\
+Público & TI, futuros estagiários e desenvolvedores; consulta complementar pela equipe da biblioteca\\
+\bottomrule
+\end{tabularx}
+\note{O autor informou que a aplicação foi entregue e está na Fatec. A referência de manutenção é a candidata da9d8fd, que dispensa curso no cadastro discente. A identidade do pacote efetivamente instalado e os resultados presenciais devem ser registrados pela instituição; não foram verificados nesta revisão. O histórico Git original contém dados privados, e a publicação depende de higienização, licença e titularidade.}
+\textbf{Como utilizar.} Leia as seções de contexto e arquitetura para conhecer a aplicação; consulte os contratos de dados e os fluxos para alterar o código; use as seções de implantação, operação e manutenção antes de tocar no acervo real. Os manuais operacionais simplificados complementam este documento. As figuras técnicas são esquemas explicativos, não capturas da interface.
+\newpage
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\newpage
+\input{capitulos/01-contexto}
+\input{capitulos/02-arquitetura}
+\input{capitulos/03-dados}
+\input{capitulos/04-autenticacao}
+\input{capitulos/05-acervo}
+\input{capitulos/06-parser}
+\input{capitulos/07-visualizador}
+\input{capitulos/08-concorrencia}
+\input{capitulos/09-logs-seguranca}
+\input{capitulos/10-implantacao}
+\input{capitulos/11-manutencao}
+\input{capitulos/12-validacao}
+\input{capitulos/13-continuidade}
+\clearpage
+\bibliography{referencias}
+\end{document}
