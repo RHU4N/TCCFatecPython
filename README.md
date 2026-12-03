@@ -124,7 +124,7 @@ O programa executa na memória da estação, mesmo aberto do servidor. Por isso,
 
 ## Desenvolvimento
 
-A máquina de manutenção precisa de Windows x64, Git e CPython **3.13.17**. Clone o repositório ou, quando estiver público, use **Fork** e clone a URL da sua cópia, observando a AGPL-3.0-or-later e os avisos de terceiros. [Versão do Python](.python-version).
+A máquina de manutenção precisa de Windows x64, Git e CPython **3.13.17**. Para contribuir, use **Fork** e clone a URL da sua cópia, observando a AGPL-3.0-or-later e os avisos de terceiros. [Versão do Python](.python-version).
 
 ```powershell
 git clone https://github.com/RHU4N/TCCFatecPython.git
@@ -217,7 +217,7 @@ O CI da candidata está registrado no PR #7 do repositório histórico, que é p
 
 ## Continuidade do projeto
 
-Quando o repositório estiver público, faça um fork, clone a sua cópia, abra uma branch e implemente a alteração, respeitando a licença. Execute os testes, gere uma nova candidata identificada por commit e hash, e homologue-a em biblioteca isolada. Com aceite da TI e da biblioteca, faça backup, substitua **App** e preserve **Library**.
+Faça um fork, clone a sua cópia, abra uma branch e implemente a alteração, respeitando a licença. Execute os testes, gere uma nova candidata identificada por commit e hash, e homologue-a em biblioteca isolada. Com aceite da TI e da biblioteca, faça backup, substitua **App** e preserve **Library**.
 
 A biblioteca opera sem conta no GitHub. Quem assumir a manutenção usa sua própria conta ou a cópia institucional do fonte. [Guia de contribuição](CONTRIBUTING.md) · [Entrega institucional do fonte](docs/BUILD_FATEC.md#cópia-institucional-do-código-fonte).
 

@@ -61,7 +61,7 @@ Travessia de caminho & Referências relativas, validação e recusa de links/jun
 Senha exposta & PBKDF2, salt, comparação segura, limitação de tentativa. & Ataque offline se hash for obtido; limitação local por processo.\\
 Perda de logs & Arquivo por sessão, retentativa, exportação streaming. & Rede indisponível, interrupção e adulteração externa.\\
 Documento malformado & Validação, processo auxiliar, timeout e conversão restritiva. & Não é sandbox invulnerável; manter dependências atualizadas.\\
-Informação pessoal em Git & Dados sintéticos, exclusões e auditoria histórica. & Histórico anterior precisa ser higienizado antes da publicação.\\
+Informação pessoal em Git & Dados sintéticos, exclusões e auditoria histórica. & Histórico anterior mantido em repositório privado; publicada apenas cópia higienizada.\\
 \bottomrule
 \end{longtable}
 Os trabalhos em revisão ficam ocultos no catálogo de alunos, mas ocultar na UI não equivale a negar leitura pelo sistema operacional. Se houver exigência institucional de impedir leitura direta ou adulteração de contas STUDENT por terceiros, a arquitetura atual precisará ser reavaliada; não prometer segurança que não decorre das ACLs e do modelo de arquivos.

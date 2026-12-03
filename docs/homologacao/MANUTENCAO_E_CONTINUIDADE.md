@@ -2,15 +2,15 @@
 
 Relatório consolidado de 30/11/2026. Substitui a preparação para publicação feita pelo Codex, cujo conteúdo útil foi incorporado.
 
-**Atualização de 03/12/2026:** a cópia limpa no endereço original foi auditada e o autor informou ter consultado a Fatec, sem restrições à publicação. Por decisão do autor, foi incluída a [licença AGPL-3.0-or-later](../../LICENSE). A alteração de visibilidade é uma operação separada. Os pareceres abaixo registram a situação histórica da candidata; não são prova de aceite presencial nem de conformidade integral da distribuição do binário. Consulte [licenciamento](../LICENCAS_FATEC.md) para o estado atual.
+**Atualização de 03/12/2026:** a cópia limpa no endereço original foi auditada e o autor informou ter consultado a Fatec, sem restrições à publicação. Por decisão do autor, foi incluída a [licença AGPL-3.0-or-later](../../LICENSE). O repositório novo tornou-se público em 03/12/2026; o histórico continua privado. Os pareceres abaixo registram a situação histórica da candidata; não são prova de aceite presencial nem de conformidade integral da distribuição do binário. Consulte [licenciamento](../LICENCAS_FATEC.md) para o estado atual.
 
 ## Parecer
 
 | Pergunta | Resposta | Motivo |
 | --- | --- | --- |
 | Homologação presencial | **Apto** | Testes locais aprovados; falta a rede real da Fatec (técnico e infraestrutura) |
-| Publicação do código | **Não apto ainda** | Privacidade: resolvida na cópia nova, sem o histórico. Autoral: licença e titularidade não confirmadas |
-| Distribuição definitiva | **Não apto ainda** | Autoral e legal: AGPL e titularidade. Institucional: aceites e homologação registrada |
+| Publicação do código | **Publicado** | Cópia limpa e auditada, sem o histórico, pública desde 03/12/2026 sob AGPL-3.0-or-later |
+| Distribuição definitiva do executável | **A cargo da Fatec** | Licença adotada. Avisos e código-fonte correspondente de cada cópia distribuída, aceites e homologação devem ser registrados pela instituição |
 
 ## Candidata
 
@@ -77,7 +77,7 @@ Remover da árvore não remove do histórico, e as referências de PR do GitHub 
 
 1. O repositório original foi renomeado para `RHU4N/TCCFatecPython-Historico` e continua privado, com todos os commits, branches, tags, PRs e artefatos do Actions.
 2. O endereço original, `RHU4N/TCCFatecPython`, recebeu uma cópia nova, sem o histórico antigo: a árvore auditada, num commit com o e-mail `noreply` do GitHub do autor. O código é o do `da9d8fd`.
-3. A cópia nova está preparada para a alteração de visibilidade. O autor informou não haver restrições institucionais após consulta à Fatec e decidiu adotar a AGPL-3.0-or-later ([situação](../LICENCAS_FATEC.md#rota-recomendada)). O histórico original deve permanecer privado.
+3. A cópia nova tornou-se pública em 03/12/2026. O autor informou não haver restrições institucionais após consulta à Fatec e decidiu adotar a AGPL-3.0-or-later ([situação](../LICENCAS_FATEC.md#rota-recomendada)). O histórico original deve permanecer privado.
 4. A distribuição pública deve partir de um commit do repositório novo.
 
 Auditoria da árvore publicada na cópia nova: nenhum nome ou título real de terceiros, nenhum identificador da máquina ou do usuário do autor, nenhum e-mail pessoal e nenhuma credencial. As 52 imagens passaram por OCR, e as telas com caminhos, computadores e usuários foram conferidas visualmente; só mostram dados fictícios. Os e-mails dos testes são exemplos de domínio público usados para testar recusa.

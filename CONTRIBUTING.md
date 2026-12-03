@@ -12,7 +12,7 @@ Guia para quem assume a manutenção do projeto. Comece pelo [README](README.md)
 
 ## 1. Preparar o ambiente
 
-Use Windows x64, Git e CPython 3.13.17. Com acesso autorizado e licença que permita a atividade, selecione **Fork** no GitHub e escolha sua própria conta. Substitua `SEU-USUARIO` pelo login do mantenedor. Para trabalhar sem internet, use a cópia institucional do fonte. [.python-version](.python-version) · [Repositório](https://github.com/RHU4N/TCCFatecPython) · [Cópia institucional](docs/BUILD_FATEC.md#cópia-institucional-do-código-fonte).
+Use Windows x64, Git e CPython 3.13.17. Selecione **Fork** no GitHub e escolha sua própria conta. O código é AGPL-3.0-or-later: mantenha a licença, a atribuição e os avisos. Substitua `SEU-USUARIO` pelo login do mantenedor. Para trabalhar sem internet, use a cópia institucional do fonte. [.python-version](.python-version) · [Repositório](https://github.com/RHU4N/TCCFatecPython) · [Cópia institucional](docs/BUILD_FATEC.md#cópia-institucional-do-código-fonte).
 
 ```powershell
 git clone https://github.com/SEU-USUARIO/TCCFatecPython.git

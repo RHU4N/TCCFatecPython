@@ -9,7 +9,7 @@ python -m venv .venv-build
 $env:TCC_LIBRARY_ROOT = "$env:TEMP\biblioteca-dev"
 .\.venv-build\Scripts\python.exe -m src.main
 \end{lstlisting}
-O clone exige acesso ao repositório enquanto privado. Use um fork quando a publicação e a licença permitirem. O nome \code{biblioteca-dev} é ilustrativo; confirme que não contém acervo de produção. As variáveis de ambiente do PowerShell valem para a sessão atual. Antes de testar a interface nativa, remova a variável \code{QT_QPA_PLATFORM} se tiver definido offscreen.
+O repositório é público. Para propor alterações, use um fork na sua própria conta, observando a AGPL-3.0-or-later. O nome \code{biblioteca-dev} é ilustrativo; confirme que não contém acervo de produção. As variáveis de ambiente do PowerShell valem para a sessão atual. Antes de testar a interface nativa, remova a variável \code{QT_QPA_PLATFORM} se tiver definido offscreen.
 \begin{lstlisting}
 $env:QT_QPA_PLATFORM = "offscreen"
 .\.venv-build\Scripts\python.exe -m compileall -q src scripts tests
